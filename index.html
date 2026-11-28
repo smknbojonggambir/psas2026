@@ -7,33 +7,18 @@
 <title>Ujian Online</title>
 <style>
   :root {
-    --primary: #4f46e5;
-    --primary-2: #7c3aed;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --danger: #dc2626;
-    --ok: #16a34a;
-    --radius: 20px;
+    --primary: #4f46e5; --primary-2: #7c3aed;
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --danger: #dc2626; --ok: #16a34a; --radius: 20px;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0b1120;
-      --card: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --line: #334155;
-    }
+    :root { --bg: #0b1120; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155; }
   }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    height: 100%;
+    margin: 0; height: 100%;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -41,22 +26,16 @@
     background-image:
       linear-gradient(rgba(15, 23, 42, .55), rgba(15, 23, 42, .55)),
       url("https://blogger.googleusercontent.com/img/a/AVvXsEij_qi5kizB0-oisRnoIROnXov77nvzYCYzP0UD4WXV1lyZoiH9xS8GbjOc4mmSgiksWv9WdBEqb9NZE-EyG5MWp19LuR5AgJSMgmIsq7ht36TvAveadpVg3yX5vRtwk8GyY6HLPcamEp35VcAffrh_xpND0wbxYutPWOawg3Y8TxRitZ1nK50esZfY9-s");
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+    background-size: cover; background-position: center;
+    background-attachment: fixed; background-repeat: no-repeat;
   }
-  @supports (-webkit-touch-callout: none) {
-    body { background-attachment: scroll; }
-  }
+  @supports (-webkit-touch-callout: none) { body { background-attachment: scroll; } }
 
   header {
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    color: #fff;
-    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+    color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    position: sticky; top: 0; z-index: 10;
-    box-shadow: 0 6px 18px rgba(79, 70, 229, .25);
+    position: sticky; top: 0; z-index: 10; box-shadow: 0 6px 18px rgba(79, 70, 229, .25);
   }
   header .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   header .logo {
@@ -95,8 +74,7 @@
 
   .item {
     display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
-    padding: 16px; transition: transform .1s;
-    -webkit-tap-highlight-color: transparent;
+    padding: 16px; transition: transform .1s; -webkit-tap-highlight-color: transparent;
   }
   .item:active { transform: scale(.98); }
   .ikon {
@@ -117,20 +95,17 @@
     font-variant-numeric: tabular-nums; letter-spacing: 1px;
   }
   .label { text-align: center; color: var(--muted); font-size: .95rem; }
-
   .tombol {
     width: 100%; border: 0; border-radius: 16px; padding: 16px;
     font-size: 1.05rem; font-weight: 700; color: #fff; cursor: pointer;
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    box-shadow: 0 8px 18px rgba(79, 70, 229, .3);
-    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 8px 18px rgba(79, 70, 229, .3); -webkit-tap-highlight-color: transparent;
   }
   .tombol:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; }
 
   .ujian-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   iframe {
-    flex: 1; width: 100%; min-height: calc(100dvh - 70px);
-    border: 0; background: var(--card);
+    flex: 1; width: 100%; min-height: calc(100dvh - 70px); border: 0; background: var(--card);
   }
 
   #toast {
@@ -165,9 +140,7 @@
 
 <main>
   <div class="kartu muted" id="loading">Memuat jadwal...</div>
-
   <section id="daftar" hidden class="fade"></section>
-
   <section id="detail" hidden class="kartu fade">
     <div class="muted" id="d-kelas"></div>
     <h2 id="d-mapel"></h2>
@@ -177,17 +150,14 @@
     <button class="tombol" id="btnMulai" hidden>Mulai Ujian</button>
     <p class="muted" id="d-catatan" style="text-align:center;margin-top:12px"></p>
   </section>
-
   <section id="habis" hidden class="kartu fade" style="text-align:center">
     <h2>Waktu ujian sudah habis</h2>
     <p class="muted">Terima kasih. Silakan kembali ke pengawas.</p>
   </section>
-
   <section id="pesanError" hidden class="kartu fade">
     <h2>Jadwal tidak bisa dimuat</h2>
     <p class="muted" id="errorTeks"></p>
   </section>
-
   <div id="ujianWrap" class="ujian-wrap" hidden></div>
 </main>
 
@@ -195,7 +165,8 @@
 
 <script>
 // ===== KONFIGURASI =====
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSAjEMjGMXA5eJ00lO_4x5mtG4RgEWQ0mrpo_HPgSV6Xb_vGbLDcb20bKAWpnBZ-0zpAC4lldML-YGR/pubhtml?gid=0&single=true";
+// Sheet harus di-share "Anyone with the link: Viewer"
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSAjEMjGMXA5eJ0OlO_4x5mtG4RgEWQ0mrpo_HPgSV6Xb_vGbLDcb2ObKAWpnBZ-0zpAC4lldML-YGR/pub?gid=0&single=true&output=csv";
 const DURASI_MENIT = 60;
 const ZONA = "+07:00";
 
@@ -204,7 +175,7 @@ const $ = id => document.getElementById(id);
 const pill = $("pill");
 let daftarGlobal = [];
 let kelasGlobal = "";
-let ujianAktif = null;      // { u, idx, mulai, selesai }
+let ujianAktif = null;     // { u, idx, mulai, selesai }
 let sedangJalan = false;
 let pindahTab = 0;
 let peringatan5 = false;
@@ -225,8 +196,36 @@ function parseCSV(text) {
     else if (c !== "\r") cell += c;
   }
   if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
-  const [header, ...isi] = rows.filter(r => r.some(x => x));
+
+  const [headerAsli, ...isi] = rows.filter(r => r.some(x => x));
+  const header = headerAsli.map(k => k.trim().toLowerCase().replace(/\s+/g, "_"));
   return isi.map(r => Object.fromEntries(header.map((k, i) => [k, r[i] || ""])));
+}
+
+// 11/28/2026, 28/11/2026, atau 2026-11-28 menjadi 2026-11-28
+function normTanggal(s) {
+  s = String(s).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) {
+    const a = Number(m[1]), b = Number(m[2]);
+    const [hari, bulan] = a > 12 ? [a, b] : [b, a];
+    return `${m[3]}-${String(bulan).padStart(2, "0")}-${String(hari).padStart(2, "0")}`;
+  }
+  return s;
+}
+
+// 14.46, 14:46, 8:00:00 menjadi HH:MM
+function normJam(s) {
+  s = String(s).trim();
+  const m = s.replace(".", ":").match(/^(\d{1,2}):(\d{2})/);
+  if (m) return `${m[1].padStart(2, "0")}:${m[2]}`;
+  const n = Number(s.replace(",", "."));
+  if (!isNaN(n) && n > 0 && n < 1) {
+    const menit = Math.round(n * 1440);
+    return `${String(Math.floor(menit / 60)).padStart(2, "0")}:${String(menit % 60).padStart(2, "0")}`;
+  }
+  return s;
 }
 
 function esc(s) {
@@ -270,7 +269,6 @@ function tampilToast(teks, tombolKembali = false) {
 
 // ===== SUARA =====
 let suaraIndonesia = null;
-
 function pilihSuara() {
   const daftar = window.speechSynthesis ? speechSynthesis.getVoices() : [];
   suaraIndonesia = daftar.find(v => v.lang === "id-ID") || daftar.find(v => v.lang.startsWith("id")) || null;
@@ -279,14 +277,11 @@ if ("speechSynthesis" in window) {
   pilihSuara();
   speechSynthesis.onvoiceschanged = pilihSuara;
 }
-
 function bicara(teks) {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(teks);
-  u.lang = "id-ID";
-  u.rate = 0.95;
-  u.pitch = 1;
+  u.lang = "id-ID"; u.rate = 0.95; u.pitch = 1;
   if (suaraIndonesia) u.voice = suaraIndonesia;
   speechSynthesis.speak(u);
 }
@@ -376,10 +371,7 @@ function mulaiUjian() {
   masukFullscreen();
 
   const { u } = ujianAktif;
-  bicara(
-    `Selamat datang. Ujian ${u.mata_pelajaran} untuk kelas ${u.kelas} dimulai. ` +
-    `Waktu Anda ${DURASI_MENIT} menit. Selamat mengerjakan.`
-  );
+  bicara(`Selamat datang. Ujian ${u.mata_pelajaran} untuk kelas ${u.kelas} dimulai. Waktu Anda ${DURASI_MENIT} menit. Selamat mengerjakan.`);
 
   pill.hidden = false;
   $("btnSelesai").hidden = false;
@@ -416,7 +408,6 @@ document.addEventListener("visibilitychange", () => {
 
 // ===== ROUTING =====
 function routeFromHash() {
-  // Selama ujian berjalan, siswa tidak boleh berpindah ke halaman lain
   if (sedangJalan && ujianAktif) {
     location.hash = `ujian=${ujianAktif.idx}`;
     return;
@@ -438,24 +429,29 @@ $("toastBtn").onclick = () => { masukFullscreen(); $("toast").classList.remove("
 async function init() {
   try {
     const res = await fetch(CSV_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const semua = parseCSV(await res.text());
+    if (!res.ok) throw new Error("Link CSV tidak bisa dibuka (HTTP " + res.status + "). Periksa izin sharing sheet.");
+    const teks = await res.text();
+
+    const semua = parseCSV(teks)
+      .map(u => ({ ...u, tanggal: normTanggal(u.tanggal), jam_mulai: normJam(u.jam_mulai) }))
+      .filter(u => u.kelas && u.mata_pelajaran);
 
     kelasGlobal = new URLSearchParams(location.search).get("kelas") || "";
     daftarGlobal = kelasGlobal ? semua.filter(u => u.kelas === kelasGlobal) : semua;
 
     if (!daftarGlobal.length) {
-      $("errorTeks").textContent = "Belum ada ujian untuk kelas ini.";
+      $("errorTeks").textContent = kelasGlobal
+        ? `Belum ada ujian untuk kelas "${kelasGlobal}". Pastikan tulisan kelas di sheet sama persis.`
+        : "Belum ada data ujian di sheet.";
       tampilkan("pesanError");
       return;
     }
-    // Jika hanya ada satu ujian untuk kelas ini, langsung tampilkan
     if (daftarGlobal.length === 1 && !location.hash) {
       history.replaceState(null, "", location.pathname + location.search + "#ujian=0");
     }
     routeFromHash();
   } catch (e) {
-    $("errorTeks").textContent = "Periksa koneksi internet, lalu muat ulang halaman.";
+    $("errorTeks").textContent = e.message || "Periksa koneksi internet, lalu muat ulang halaman.";
     tampilkan("pesanError");
   }
 }

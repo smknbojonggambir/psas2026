@@ -70,6 +70,7 @@
   }
   .kartu { padding: 20px; }
   .muted { color: var(--muted); font-size: .92rem; }
+  .muted a { color: var(--primary); }
   h2 { font-size: 1.25rem; margin: 4px 0 6px; }
 
   .item {
@@ -140,7 +141,9 @@
 
 <main>
   <div class="kartu muted" id="loading">Memuat jadwal...</div>
+
   <section id="daftar" hidden class="fade"></section>
+
   <section id="detail" hidden class="kartu fade">
     <div class="muted" id="d-kelas"></div>
     <h2 id="d-mapel"></h2>
@@ -149,15 +152,19 @@
     <div class="hitung" id="d-hitung"></div>
     <button class="tombol" id="btnMulai" hidden>Mulai Ujian</button>
     <p class="muted" id="d-catatan" style="text-align:center;margin-top:12px"></p>
+    <p style="text-align:center;margin:12px 0 0"><a id="linkKembali" class="muted" href="#">← Kembali ke daftar</a></p>
   </section>
+
   <section id="habis" hidden class="kartu fade" style="text-align:center">
     <h2>Waktu ujian sudah habis</h2>
     <p class="muted">Terima kasih. Silakan kembali ke pengawas.</p>
   </section>
+
   <section id="pesanError" hidden class="kartu fade">
     <h2>Jadwal tidak bisa dimuat</h2>
     <p class="muted" id="errorTeks"></p>
   </section>
+
   <div id="ujianWrap" class="ujian-wrap" hidden></div>
 </main>
 
@@ -165,7 +172,7 @@
 
 <script>
 // ===== KONFIGURASI =====
-// Sheet harus di-share "Anyone with the link: Viewer"
+// Link CSV dari Publish to the web (format pub?...&output=csv)
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSAjEMjGMXA5eJ00lO_4x5mtG4RgEWQ0mrpo_HPgSV6Xb_vGbLDcb20bKAWpnBZ-0zpAC4lldML-YGR/pub?gid=0&single=true&output=csv";
 const DURASI_MENIT = 60;
 const ZONA = "+07:00";
@@ -173,9 +180,8 @@ const ZONA = "+07:00";
 // ===== ELEMEN & STATE =====
 const $ = id => document.getElementById(id);
 const pill = $("pill");
-let daftarGlobal = [];
-let kelasGlobal = "";
-let ujianAktif = null;     // { u, idx, mulai, selesai }
+let DATA = [];              // semua baris ujian dari sheet
+let ujianAktif = null;      // { u, idx, mulai, selesai }
 let sedangJalan = false;
 let pindahTab = 0;
 let peringatan5 = false;
@@ -291,23 +297,48 @@ async function masukFullscreen() {
   try { await document.documentElement.requestFullscreen(); } catch (e) { /* iOS tidak mendukung */ }
 }
 
-// ===== DAFTAR UJIAN =====
-function tampilDaftar(list, kelas) {
-  $("judul").textContent = kelas ? `Kelas ${kelas}` : "Daftar Ujian";
-  $("daftar").innerHTML = list.map((u, i) => {
-    const st = statusDari(u);
-    const label = st === "jalan" ? "Berlangsung" : st === "habis" ? "Selesai" : "Belum mulai";
-    const cls = st === "jalan" ? "jalan" : st === "habis" ? "habis" : "";
-    return `
-      <a class="item" href="#ujian=${i}">
-        <div class="ikon">${esc(u.mata_pelajaran.charAt(0).toUpperCase())}</div>
-        <div>
-          <div class="judul">${esc(u.mata_pelajaran)}</div>
-          <div class="muted">${esc(u.kelas)} · ${esc(u.jam_mulai)}</div>
-        </div>
-        <span class="badge ${cls}">${label}</span>
-      </a>`;
-  }).join("");
+// ===== HALAMAN PILIH KELAS =====
+function tampilPilihKelas() {
+  $("judul").textContent = "Pilih Kelas";
+  const daftarKelas = [...new Set(DATA.map(u => u.kelas))];
+  $("daftar").innerHTML =
+    `<p class="muted" style="margin:0 4px 4px">Pilih kelas Anda:</p>` +
+    daftarKelas.map(k => {
+      const jumlah = DATA.filter(u => u.kelas === k).length;
+      return `
+        <a class="item" href="#kelas=${encodeURIComponent(k)}">
+          <div class="ikon">${esc(k.charAt(0))}</div>
+          <div>
+            <div class="judul">${esc(k)}</div>
+            <div class="muted">${jumlah} ujian</div>
+          </div>
+        </a>`;
+    }).join("");
+  tampilkan("daftar");
+}
+
+// ===== DAFTAR UJIAN PER KELAS =====
+function tampilDaftarKelas(kelas) {
+  $("judul").textContent = `Kelas ${kelas}`;
+  const isi = DATA
+    .map((u, i) => ({ u, i }))
+    .filter(x => x.u.kelas === kelas)
+    .map(({ u, i }) => {
+      const st = statusDari(u);
+      const label = st === "jalan" ? "Berlangsung" : st === "habis" ? "Selesai" : "Belum mulai";
+      const cls = st === "jalan" ? "jalan" : st === "habis" ? "habis" : "";
+      return `
+        <a class="item" href="#ujian=${i}">
+          <div class="ikon">${esc(u.mata_pelajaran.charAt(0).toUpperCase())}</div>
+          <div>
+            <div class="judul">${esc(u.mata_pelajaran)}</div>
+            <div class="muted">${esc(u.jam_mulai)} · ${esc(u.tanggal)}</div>
+          </div>
+          <span class="badge ${cls}">${label}</span>
+        </a>`;
+    }).join("");
+  $("daftar").innerHTML = isi +
+    `<p style="text-align:center;margin:8px 0 0"><a href="#" class="muted">← Pilih kelas lain</a></p>`;
   tampilkan("daftar");
 }
 
@@ -321,6 +352,8 @@ function bukaUjian(u, idx) {
   $("d-kelas").textContent = u.kelas;
   $("d-mapel").textContent = u.mata_pelajaran;
   $("d-waktu").textContent = `${u.tanggal} · ${u.jam_mulai} · ${DURASI_MENIT} menit`;
+  $("linkKembali").href = `#kelas=${encodeURIComponent(u.kelas)}`;
+  $("linkKembali").hidden = false;
   tampilkan("detail");
   clearInterval(timer);
   tick();
@@ -329,7 +362,7 @@ function bukaUjian(u, idx) {
 
 function tick() {
   if (!ujianAktif) return;
-  const { u, mulai, selesai } = ujianAktif;
+  const { mulai, selesai } = ujianAktif;
   const now = Date.now();
 
   if (now >= selesai) {
@@ -369,6 +402,7 @@ function mulaiUjian() {
   if (!ujianAktif) return;
   sedangJalan = true;
   masukFullscreen();
+  $("linkKembali").hidden = true;
 
   const { u } = ujianAktif;
   bicara(`Selamat datang. Ujian ${u.mata_pelajaran} untuk kelas ${u.kelas} dimulai. Waktu Anda ${DURASI_MENIT} menit. Selamat mengerjakan.`);
@@ -408,13 +442,19 @@ document.addEventListener("visibilitychange", () => {
 
 // ===== ROUTING =====
 function routeFromHash() {
+  // Selama ujian berjalan, siswa tidak boleh pindah halaman
   if (sedangJalan && ujianAktif) {
     location.hash = `ujian=${ujianAktif.idx}`;
     return;
   }
-  const m = location.hash.match(/ujian=(\d+)/);
-  if (m && daftarGlobal[m[1]]) bukaUjian(daftarGlobal[m[1]], Number(m[1]));
-  else if (daftarGlobal.length) tampilDaftar(daftarGlobal, kelasGlobal);
+
+  const mu = location.hash.match(/ujian=(\d+)/);
+  if (mu && DATA[mu[1]]) { bukaUjian(DATA[mu[1]], Number(mu[1])); return; }
+
+  const mk = location.hash.match(/kelas=([^&]+)/);
+  if (mk) { tampilDaftarKelas(decodeURIComponent(mk[1])); return; }
+
+  tampilPilihKelas();
 }
 window.addEventListener("hashchange", routeFromHash);
 
@@ -429,25 +469,23 @@ $("toastBtn").onclick = () => { masukFullscreen(); $("toast").classList.remove("
 async function init() {
   try {
     const res = await fetch(CSV_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error("Link CSV tidak bisa dibuka (HTTP " + res.status + "). Periksa izin sharing sheet.");
+    if (!res.ok) throw new Error("Link CSV tidak bisa dibuka (HTTP " + res.status + "). Periksa Publish to the web.");
     const teks = await res.text();
 
-    const semua = parseCSV(teks)
+    DATA = parseCSV(teks)
       .map(u => ({ ...u, tanggal: normTanggal(u.tanggal), jam_mulai: normJam(u.jam_mulai) }))
-      .filter(u => u.kelas && u.mata_pelajaran);
+      .filter(u => u.kelas && u.mata_pelajaran && u.form_url);
 
-    kelasGlobal = new URLSearchParams(location.search).get("kelas") || "";
-    daftarGlobal = kelasGlobal ? semua.filter(u => u.kelas === kelasGlobal) : semua;
-
-    if (!daftarGlobal.length) {
-      $("errorTeks").textContent = kelasGlobal
-        ? `Belum ada ujian untuk kelas "${kelasGlobal}". Pastikan tulisan kelas di sheet sama persis.`
-        : "Belum ada data ujian di sheet.";
+    if (!DATA.length) {
+      $("errorTeks").textContent = "Belum ada data ujian di sheet.";
       tampilkan("pesanError");
       return;
     }
-    if (daftarGlobal.length === 1 && !location.hash) {
-      history.replaceState(null, "", location.pathname + location.search + "#ujian=0");
+
+    // Dukung link lama ?kelas=... dengan mengubahnya menjadi hash
+    const kelasParam = new URLSearchParams(location.search).get("kelas");
+    if (kelasParam && !location.hash) {
+      location.hash = "kelas=" + encodeURIComponent(kelasParam);
     }
     routeFromHash();
   } catch (e) {

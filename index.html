@@ -3,192 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
-<title>Ujian Online</title>
+<meta name="theme-color" content="#1e1b4b">
+<title>Ujian Online · SMKN Bojonggambir</title>
 <style>
   :root {
-    --primary: #4f46e5; --primary-2: #7c3aed; --accent: #06b6d4;
-    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-    --line: #e2e8f0; --danger: #dc2626; --ok: #16a34a; --radius: 20px;
+    --primary: #4f46e5;
+    --primary-2: #7c3aed;
+    --primary-soft: #eef2ff;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --ok: #16a34a;
+    --ok-soft: #dcfce7;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, .08);
+    --shadow-lg: 0 18px 40px rgba(79, 70, 229, .18);
     --ease: cubic-bezier(.22, .61, .36, 1);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0b1120; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #162238;
+      --text: #e2e8f0;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #263449;
+      --primary-soft: #1e2a4a;
+      --danger-soft: #3b1518;
+      --ok-soft: #14321f;
+    }
   }
+
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0; height: 100%;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text);
     -webkit-text-size-adjust: 100%;
-  }
-  body {
     display: flex; flex-direction: column; min-height: 100dvh;
     background-image:
-      linear-gradient(rgba(15, 23, 42, .55), rgba(15, 23, 42, .55)),
-      url("https://blogger.googleusercontent.com/img/a/AVvXsEij_qi5kizB0-oisRnoIROnXov77nvzYCYzP0UD4WXV1lyZoiH9xS8GbjOc4mmSgiksWv9WdBEqb9NZE-EyG5MWp19LuR5AgJSMgmIsq7ht36TvAveadpVg3yX5vRtwk8GyY6HLPcamEp35VcAffrh_xpND0wbxYutPWOawg3Y8TxRitZ1nK50esZfY9-s");
-    background-size: cover; background-position: center;
-    background-attachment: fixed; background-repeat: no-repeat;
+      radial-gradient(1200px 500px at 10% -10%, rgba(79, 70, 229, .10), transparent 60%),
+      radial-gradient(900px 480px at 110% 0%, rgba(124, 58, 237, .08), transparent 60%);
+    background-attachment: fixed;
   }
-  @supports (-webkit-touch-callout: none) { body { background-attachment: scroll; } }
 
+  /* ===== HEADER ===== */
   header {
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+    position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    position: sticky; top: 0; z-index: 10; box-shadow: 0 6px 18px rgba(79, 70, 229, .25);
+    padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: saturate(160%) blur(10px); -webkit-backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid var(--line);
   }
-  header .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  header .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   header .logo {
-    height: 40px; width: auto; flex: none; background: #fff;
-    border-radius: 10px; padding: 4px; box-sizing: content-box;
+    height: 40px; width: auto; flex: none; border-radius: 10px;
+    background: #fff; padding: 3px; box-shadow: var(--shadow-sm);
+  }
+  .brand-teks { min-width: 0; }
+  .brand-teks .sekolah {
+    font-size: .72rem; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted);
   }
   header h1 {
-    font-size: 1.05rem; margin: 0; font-weight: 700;
+    font-size: 1rem; margin: 0; font-weight: 700; color: var(--text);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   header .kanan { display: flex; align-items: center; gap: 8px; flex: none; }
   #pill {
-    background: rgba(255,255,255,.2); padding: 6px 12px; border-radius: 999px;
-    font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; white-space: nowrap;
+    background: var(--primary-soft); color: var(--primary);
+    padding: 6px 12px; border-radius: 999px;
+    font-variant-numeric: tabular-nums; font-weight: 700; font-size: .85rem; white-space: nowrap;
   }
-  #pill.kritis { background: var(--danger); animation: denyut 1s infinite; }
+  #pill.kritis { background: var(--danger-soft); color: var(--danger); animation: denyut 1s infinite; }
   #btnSelesai {
-    background: #fff; color: var(--primary); border: 0; border-radius: 999px;
-    padding: 7px 14px; font-weight: 700; font-size: .85rem; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; transition: transform .15s var(--ease);
+    background: var(--primary); color: #fff; border: 0; border-radius: 999px;
+    padding: 8px 16px; font-weight: 600; font-size: .85rem; cursor: pointer;
+    transition: transform .15s var(--ease), background .2s;
+    -webkit-tap-highlight-color: transparent;
   }
-  #btnSelesai:active { transform: scale(.94); }
+  #btnSelesai:hover { background: var(--primary-2); }
+  #btnSelesai:active { transform: scale(.95); }
 
+  /* ===== LAYOUT ===== */
   main {
-    flex: 1; width: 100%; max-width: 520px; margin: 0 auto;
-    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    flex: 1; width: 100%; max-width: 640px; margin: 0 auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 16px;
   }
-  .kartu, .item {
-    background: color-mix(in srgb, var(--card) 92%, transparent);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  .kartu {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);
   }
-  .kartu { padding: 20px; }
-  .muted { color: var(--muted); font-size: .92rem; }
-  .muted a { color: var(--primary); }
-  h2 { font-size: 1.25rem; margin: 4px 0 6px; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  h2 { font-size: 1.25rem; margin: 4px 0 6px; letter-spacing: -.01em; }
 
-  /* ===== HALAMAN PILIH KELAS ===== */
-  .sapaan { margin: 6px 4px 2px; }
-  .sapaan h2 { font-size: 1.35rem; margin: 0 0 4px; }
-  .grid-kelas { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  /* ===== HERO (pilih kelas) ===== */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, #312e81 0%, var(--primary) 50%, var(--primary-2) 100%);
+    border-radius: 26px; padding: 26px 24px; box-shadow: var(--shadow-lg);
+  }
+  .hero::before, .hero::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    background: rgba(255, 255, 255, .08);
+  }
+  .hero::before { width: 220px; height: 220px; right: -70px; top: -90px; }
+  .hero::after { width: 140px; height: 140px; right: 40px; bottom: -80px; }
+  .hero .salam { font-size: .85rem; font-weight: 600; opacity: .85; letter-spacing: .04em; }
+  .hero h2 { color: #fff; font-size: 1.6rem; margin: 6px 0 8px; line-height: 1.25; }
+  .hero p { margin: 0; opacity: .9; font-size: .95rem; }
+  .motto {
+    position: relative; z-index: 1; margin-top: 18px; padding: 14px 16px;
+    background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: var(--radius-md); font-size: .92rem; line-height: 1.55;
+  }
+  .motto strong { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 4px; }
+
+  .seksi-judul {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 8px 4px 0; font-size: .8rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ===== KARTU KELAS ===== */
+  .grid-kelas { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 560px) { .grid-kelas { grid-template-columns: 1fr 1fr; } }
 
   .kelas-card {
     position: relative; overflow: hidden; text-decoration: none; color: inherit;
-    display: flex; flex-direction: column; gap: 14px; padding: 18px;
-    background: color-mix(in srgb, var(--card) 94%, transparent);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    border: 1px solid var(--line); border-radius: 22px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, .08);
+    display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 18px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
     transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
     -webkit-tap-highlight-color: transparent;
-    opacity: 0; animation: munculNaik .6s var(--ease) forwards;
-    animation-delay: calc(var(--i) * 80ms + 120ms);
+    opacity: 0; animation: munculNaik .55s var(--ease) forwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
   }
   .kelas-card::before {
-    content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
-    background: linear-gradient(90deg, var(--warna-1), var(--warna-2));
-  }
-  .kelas-card::after {
-    content: ""; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px;
-    border-radius: 50%; background: var(--warna-1); opacity: .08; pointer-events: none;
-    transition: transform .5s var(--ease);
+    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, var(--warna-1), var(--warna-2));
   }
   .kelas-card:hover, .kelas-card:focus-visible {
-    transform: translateY(-4px); box-shadow: 0 16px 36px rgba(79, 70, 229, .18);
-    border-color: color-mix(in srgb, var(--warna-1) 50%, var(--line));
+    transform: translateY(-3px); box-shadow: var(--shadow-md);
+    border-color: color-mix(in srgb, var(--warna-1) 40%, var(--line));
     outline: none;
   }
-  .kelas-card:hover::after { transform: scale(1.4); }
-  .kelas-card:active { transform: scale(.97); transition-duration: .1s; }
+  .kelas-card:active { transform: scale(.98); transition-duration: .1s; }
 
-  .kelas-atas { display: flex; align-items: center; gap: 14px; }
   .kelas-ikon {
-    width: 58px; height: 58px; flex: none; border-radius: 18px;
+    width: 52px; height: 52px; flex: none; border-radius: 16px;
     background: linear-gradient(135deg, var(--warna-1), var(--warna-2));
     display: grid; place-items: center; color: #fff;
-    box-shadow: 0 8px 18px color-mix(in srgb, var(--warna-1) 40%, transparent);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--warna-1) 30%, transparent);
     transition: transform .4s var(--ease);
   }
-  .kelas-ikon svg { width: 28px; height: 28px; }
-  .kelas-card:hover .kelas-ikon { transform: rotate(-6deg) scale(1.06); }
-  .kelas-nama { font-size: 1.2rem; font-weight: 800; letter-spacing: .2px; }
-  .kelas-sub { font-size: .85rem; color: var(--muted); margin-top: 2px; }
-
-  .kelas-bawah { display: flex; align-items: center; justify-content: space-between; }
+  .kelas-ikon svg { width: 24px; height: 24px; }
+  .kelas-card:hover .kelas-ikon { transform: rotate(-5deg) scale(1.05); }
+  .kelas-info { flex: 1; min-width: 0; }
+  .kelas-nama { font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em; }
+  .kelas-sub { font-size: .82rem; color: var(--muted); margin-top: 2px; }
   .chip {
-    font-size: .78rem; font-weight: 700; padding: 5px 11px; border-radius: 999px;
-    background: color-mix(in srgb, var(--warna-1) 14%, transparent);
-    color: var(--warna-1);
+    display: inline-block; margin-top: 8px; font-size: .75rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--warna-1) 12%, transparent); color: var(--warna-1);
   }
   .panah {
-    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--line); color: var(--muted);
-    transition: transform .3s var(--ease), background .3s, color .3s;
+    width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+    transition: transform .3s var(--ease), background .3s, color .3s, border-color .3s;
   }
   .panah svg { width: 16px; height: 16px; }
   .kelas-card:hover .panah {
-    transform: translateX(3px); background: var(--warna-1); color: #fff;
+    transform: translateX(2px); background: var(--warna-1); color: #fff; border-color: transparent;
   }
 
-  /* ===== DAFTAR UJIAN PER KELAS ===== */
+  /* ===== DAFTAR UJIAN ===== */
   .item {
     display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
-    padding: 16px; transition: transform .2s var(--ease), box-shadow .2s;
+    padding: 16px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+    transition: transform .2s var(--ease), box-shadow .2s, border-color .2s;
     -webkit-tap-highlight-color: transparent;
     opacity: 0; animation: munculNaik .5s var(--ease) forwards;
     animation-delay: calc(var(--i, 0) * 70ms + 80ms);
   }
-  .item:hover { transform: translateX(3px); box-shadow: 0 8px 20px rgba(79, 70, 229, .12); }
+  .item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--primary) 30%, var(--line)); }
   .item:active { transform: scale(.98); }
   .ikon {
-    width: 48px; height: 48px; flex: none; border-radius: 14px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 1.1rem;
+    width: 46px; height: 46px; flex: none; border-radius: 14px;
+    background: var(--primary-soft); color: var(--primary);
+    display: grid; place-items: center; font-weight: 700; font-size: 1.05rem;
   }
   .item .judul { font-weight: 700; }
+  .item .info { min-width: 0; flex: 1; }
   .badge {
-    margin-left: auto; font-size: .75rem; font-weight: 700; padding: 4px 10px;
-    border-radius: 999px; white-space: nowrap; background: var(--line); color: var(--muted);
+    margin-left: auto; font-size: .72rem; font-weight: 700; padding: 5px 10px;
+    border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--line);
   }
-  .badge.jalan { background: #dcfce7; color: var(--ok); }
-  .badge.habis { background: #fee2e2; color: var(--danger); }
+  .badge.jalan { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .badge.habis { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+  .kembali-link {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;
+    color: var(--primary); font-weight: 600; font-size: .9rem; text-decoration: none;
+  }
+  .kembali-link:hover { text-decoration: underline; }
 
   /* ===== DETAIL UJIAN ===== */
+  .detail-head { display: flex; flex-direction: column; gap: 6px; }
+  .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .meta {
+    font-size: .8rem; font-weight: 600; color: var(--text-2);
+    background: var(--surface-2); border: 1px solid var(--line);
+    padding: 6px 10px; border-radius: 10px;
+  }
+  .timer-box {
+    margin: 22px 0 8px; padding: 22px 16px; text-align: center;
+    background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--radius-md);
+  }
+  .label { font-size: .85rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
   .hitung {
-    font-size: 2.6rem; font-weight: 800; text-align: center; margin: 12px 0;
-    font-variant-numeric: tabular-nums; letter-spacing: 1px;
+    font-size: 2.6rem; font-weight: 800; margin: 6px 0 0; letter-spacing: .02em;
+    font-variant-numeric: tabular-nums; color: var(--text);
   }
-  .label { text-align: center; color: var(--muted); font-size: .95rem; }
   .tombol {
-    width: 100%; border: 0; border-radius: 16px; padding: 16px;
-    font-size: 1.05rem; font-weight: 700; color: #fff; cursor: pointer;
+    width: 100%; border: 0; border-radius: var(--radius-md); padding: 16px;
+    font-size: 1rem; font-weight: 700; color: #fff; cursor: pointer;
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    box-shadow: 0 8px 18px rgba(79, 70, 229, .3); -webkit-tap-highlight-color: transparent;
-    transition: transform .2s var(--ease), box-shadow .2s;
+    box-shadow: 0 10px 22px rgba(79, 70, 229, .28);
+    transition: transform .2s var(--ease), box-shadow .2s, filter .2s;
+    -webkit-tap-highlight-color: transparent;
   }
-  .tombol:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(79, 70, 229, .35); }
+  .tombol:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(79, 70, 229, .34); }
   .tombol:active { transform: scale(.98); }
   .tombol:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; transform: none; }
+  .catatan { text-align: center; margin: 14px 0 0; }
 
+  .nasihat {
+    display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px 16px;
+    background: var(--primary-soft); border-radius: var(--radius-md);
+    color: var(--text-2); font-size: .9rem; line-height: 1.55;
+  }
+  .nasihat svg { width: 20px; height: 20px; flex: none; color: var(--primary); margin-top: 2px; }
+
+  /* ===== UJIAN (iframe) ===== */
   .ujian-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   iframe {
-    flex: 1; width: 100%; min-height: calc(100dvh - 70px); border: 0; background: var(--card);
+    flex: 1; width: 100%; min-height: calc(100dvh - 72px); border: 0;
+    background: var(--surface); border-radius: var(--radius-md);
   }
 
+  /* ===== TOAST ===== */
   #toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%); width: min(92vw, 440px);
-    background: #0f172a; color: #fff; padding: 14px 16px; border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.3); font-size: .92rem;
+    background: #0f172a; color: #fff; padding: 14px 16px; border-radius: var(--radius-md);
+    box-shadow: 0 14px 34px rgba(0,0,0,.3); font-size: .9rem;
     display: none; gap: 12px; align-items: center; justify-content: space-between; z-index: 50;
     animation: naikToast .35s var(--ease);
   }
@@ -197,12 +281,19 @@
     background: #fff; color: #0f172a; border: 0; border-radius: 10px;
     padding: 8px 12px; font-weight: 700; cursor: pointer; flex: none;
   }
-  [hidden] { display: none !important; }
+
+  /* ===== ERROR & HABIS ===== */
+  .pusat { text-align: center; padding: 34px 22px; }
+  .pusat .ikon-besar {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px;
+    display: grid; place-items: center; background: var(--primary-soft); color: var(--primary);
+  }
+  .pusat .ikon-besar svg { width: 30px; height: 30px; }
 
   /* ===== ANIMASI ===== */
   .fade { animation: munculNaik .5s var(--ease); }
   @keyframes munculNaik {
-    from { opacity: 0; transform: translateY(16px) scale(.98); }
+    from { opacity: 0; transform: translateY(14px); }
     to   { opacity: 1; transform: none; }
   }
   @keyframes naikToast {
@@ -210,11 +301,18 @@
     to   { opacity: 1; transform: translate(-50%, 0); }
   }
   @keyframes denyut {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .5); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); }
     50%      { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+
+  /* ===== RESPONSIF ===== */
+  @media (max-width: 380px) {
+    header h1 { font-size: .92rem; }
+    .hero h2 { font-size: 1.35rem; }
+    .hitung { font-size: 2.1rem; }
   }
 </style>
 </head>
@@ -223,7 +321,10 @@
 <header>
   <div class="brand">
     <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgz1tbb8TSawO2lHGi_GXN3Il5CtrN_K125hSy7D8NxvBFL6bywiebvkalj_6oRIBVxEm_zj84j6ZAlhKmaEOqjIeGHXe9SWw0HQipKs3aL8iy7K1Dc_Pd9SHMVZsOQrb99qTK78Wmee7StIKKzzfST5YU_CkGSAz3MuMJsrSL_nHt37c5AzIe8B7HodnQ/s320/LOGO%20SMKN%20BOJONGGAMBIR.png" alt="Logo SMKN Bojonggambir" class="logo">
-    <h1 id="judul">Ujian Online</h1>
+    <div class="brand-teks">
+      <div class="sekolah">SMKN Bojonggambir</div>
+      <h1 id="judul">Ujian Online</h1>
+    </div>
   </div>
   <div class="kanan">
     <span id="pill" hidden></span>
@@ -237,22 +338,42 @@
   <section id="daftar" hidden></section>
 
   <section id="detail" hidden class="kartu fade">
-    <div class="muted" id="d-kelas"></div>
-    <h2 id="d-mapel"></h2>
-    <div class="muted" id="d-waktu"></div>
-    <div class="label" id="d-label" style="margin-top:18px"></div>
-    <div class="hitung" id="d-hitung"></div>
+    <div class="detail-head">
+      <div class="muted" id="d-kelas"></div>
+      <h2 id="d-mapel"></h2>
+      <div class="detail-meta" id="d-meta"></div>
+    </div>
+
+    <div class="timer-box">
+      <div class="label" id="d-label"></div>
+      <div class="hitung" id="d-hitung"></div>
+    </div>
+
     <button class="tombol" id="btnMulai" hidden>Mulai Ujian</button>
-    <p class="muted" id="d-catatan" style="text-align:center;margin-top:12px"></p>
-    <p style="text-align:center;margin:12px 0 0"><a id="linkKembali" class="muted" href="#">← Kembali ke daftar</a></p>
+    <p class="muted catatan" id="d-catatan"></p>
+
+    <div class="nasihat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+      <div>Jangan tergesa-gesa dalam mengerjakan soal. Hasil ujian hari ini adalah masa depan Anda di kemudian hari.</div>
+    </div>
+
+    <p class="catatan" style="margin-top:16px">
+      <a id="linkKembali" class="kembali-link" href="#">← Kembali ke daftar</a>
+    </p>
   </section>
 
-  <section id="habis" hidden class="kartu fade" style="text-align:center">
+  <section id="habis" hidden class="kartu fade pusat">
+    <div class="ikon-besar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
     <h2>Waktu ujian sudah habis</h2>
-    <p class="muted">Terima kasih. Silakan kembali ke pengawas.</p>
+    <p class="muted">Terima kasih telah mengerjakan. Silakan kembali ke pengawas.</p>
   </section>
 
-  <section id="pesanError" hidden class="kartu fade">
+  <section id="pesanError" hidden class="kartu fade pusat">
+    <div class="ikon-besar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    </div>
     <h2>Jadwal tidak bisa dimuat</h2>
     <p class="muted" id="errorTeks"></p>
   </section>
@@ -268,7 +389,6 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSAjEMjGMXA5eJ0
 const DURASI_MENIT = 60;
 const ZONA = "+07:00";
 
-// Palet warna untuk kartu kelas (berulang jika kelas lebih banyak)
 const PALET = [
   ["#4f46e5", "#7c3aed"],
   ["#0891b2", "#06b6d4"],
@@ -278,14 +398,13 @@ const PALET = [
   ["#dc2626", "#f97316"],
 ];
 
-// Ikon topi wisuda untuk kartu kelas
 const IKON_KELAS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>`;
 const IKON_PANAH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 
 // ===== ELEMEN & STATE =====
 const $ = id => document.getElementById(id);
 const pill = $("pill");
-let DATA = [];              // semua baris ujian dari sheet
+let DATA = [];
 let ujianAktif = null;      // { u, idx, mulai, selesai }
 let sedangJalan = false;
 let pindahTab = 0;
@@ -412,25 +531,27 @@ function tampilPilihKelas() {
     return `
       <a class="kelas-card" href="#kelas=${encodeURIComponent(k)}"
          style="--i:${i}; --warna-1:${w1}; --warna-2:${w2}">
-        <div class="kelas-atas">
-          <div class="kelas-ikon">${IKON_KELAS}</div>
-          <div>
-            <div class="kelas-nama">${esc(k)}</div>
-            <div class="kelas-sub">Program keahlian ${esc(k.split(" ")[0] || "")}</div>
-          </div>
-        </div>
-        <div class="kelas-bawah">
+        <div class="kelas-ikon">${IKON_KELAS}</div>
+        <div class="kelas-info">
+          <div class="kelas-nama">${esc(k)}</div>
+          <div class="kelas-sub">Ketuk untuk melihat jadwal</div>
           <span class="chip">${jumlah} ujian</span>
-          <span class="panah">${IKON_PANAH}</span>
         </div>
+        <span class="panah">${IKON_PANAH}</span>
       </a>`;
   }).join("");
 
   $("daftar").innerHTML = `
-    <div class="sapaan fade">
-      <h2>Selamat datang 👋</h2>
-      <p class="muted">Pilih kelas Anda untuk melihat jadwal ujian.</p>
+    <div class="hero fade">
+      <div class="salam">SELAMAT DATANG</div>
+      <h2>Pilih kelas Anda</h2>
+      <p>Lihat jadwal ujian dan mulai mengerjakan sesuai waktu yang telah ditentukan.</p>
+      <div class="motto">
+        <strong>Pesan untuk peserta</strong>
+        Jangan tergesa-gesa dalam mengerjakan soal. Hasil ujian hari ini adalah masa depan Anda di kemudian hari.
+      </div>
     </div>
+    <div class="seksi-judul"><span>Daftar kelas</span><span>${daftarKelas.length}</span></div>
     <div class="grid-kelas">${kartu}</div>`;
   tampilkan("daftar");
 }
@@ -448,15 +569,19 @@ function tampilDaftarKelas(kelas) {
       return `
         <a class="item" href="#ujian=${i}" style="--i:${n}">
           <div class="ikon">${esc(u.mata_pelajaran.charAt(0).toUpperCase())}</div>
-          <div>
+          <div class="info">
             <div class="judul">${esc(u.mata_pelajaran)}</div>
-            <div class="muted">${esc(u.jam_mulai)} · ${esc(u.tanggal)}</div>
+            <div class="muted">${esc(u.tanggal)} · ${esc(u.jam_mulai)} WIB</div>
           </div>
           <span class="badge ${cls}">${label}</span>
         </a>`;
     }).join("");
-  $("daftar").innerHTML = isi +
-    `<p style="text-align:center;margin:8px 0 0"><a href="#" class="muted">← Pilih kelas lain</a></p>`;
+  $("daftar").innerHTML = `
+    <div class="seksi-judul"><span>Jadwal ujian</span></div>
+    ${isi}
+    <p style="text-align:center;margin:10px 0 0">
+      <a href="#" class="kembali-link">← Pilih kelas lain</a>
+    </p>`;
   tampilkan("daftar");
 }
 
@@ -467,9 +592,12 @@ function bukaUjian(u, idx) {
   sedangJalan = false;
   peringatan5 = false;
   $("judul").textContent = u.mata_pelajaran;
-  $("d-kelas").textContent = u.kelas;
+  $("d-kelas").textContent = `Kelas ${u.kelas}`;
   $("d-mapel").textContent = u.mata_pelajaran;
-  $("d-waktu").textContent = `${u.tanggal} · ${u.jam_mulai} · ${DURASI_MENIT} menit`;
+  $("d-meta").innerHTML = `
+    <span class="meta">📅 ${esc(u.tanggal)}</span>
+    <span class="meta">🕐 ${esc(u.jam_mulai)} WIB</span>
+    <span class="meta">⏱ ${DURASI_MENIT} menit</span>`;
   $("linkKembali").href = `#kelas=${encodeURIComponent(u.kelas)}`;
   $("linkKembali").hidden = false;
   tampilkan("detail");

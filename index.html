@@ -240,6 +240,7 @@
     font-size: 2.6rem; font-weight: 800; margin: 6px 0 0; letter-spacing: .02em;
     font-variant-numeric: tabular-nums; color: var(--text);
   }
+  .hitung.terkunci { font-size: 1.8rem; color: var(--muted); }
   .tombol {
     width: 100%; border: 0; border-radius: var(--radius-md); padding: 16px;
     font-size: 1rem; font-weight: 700; color: #fff; cursor: pointer;
@@ -479,7 +480,18 @@ function jadwalDari(u) {
   return { mulai, selesai };
 }
 
+// Ujian terkunci jika tanggal/jam kosong atau salah format, atau link soal kosong
+function terkunci(u) {
+  return !u.form_url || isNaN(jadwalDari(u).mulai.getTime());
+}
+
+function teksJadwal(u) {
+  if (isNaN(jadwalDari(u).mulai.getTime())) return "Jadwal belum diisi";
+  return `${u.tanggal} · ${u.jam_mulai} WIB`;
+}
+
 function statusDari(u) {
+  if (terkunci(u)) return "belum";
   const now = Date.now(), { mulai, selesai } = jadwalDari(u);
   if (now < mulai) return "belum";
   if (now < selesai) return "jalan";
@@ -571,9 +583,9 @@ function tampilDaftarKelas(kelas) {
           <div class="ikon">${esc(u.mata_pelajaran.charAt(0).toUpperCase())}</div>
           <div class="info">
             <div class="judul">${esc(u.mata_pelajaran)}</div>
-            <div class="muted">${esc(u.tanggal)} · ${esc(u.jam_mulai)} WIB</div>
+            <div class="muted">${esc(teksJadwal(u))}</div>
           </div>
-          <span class="badge ${cls}">${label}</span>
+          <span class="badge ${cls}">${terkunci(u) ? "🔒 Belum dimulai" : label}</span>
         </a>`;
     }).join("");
   $("daftar").innerHTML = `
@@ -594,9 +606,11 @@ function bukaUjian(u, idx) {
   $("judul").textContent = u.mata_pelajaran;
   $("d-kelas").textContent = `Kelas ${u.kelas}`;
   $("d-mapel").textContent = u.mata_pelajaran;
-  $("d-meta").innerHTML = `
+  const adaJadwal = !isNaN(mulai.getTime());
+  $("d-meta").innerHTML = (adaJadwal ? `
     <span class="meta">📅 ${esc(u.tanggal)}</span>
-    <span class="meta">🕐 ${esc(u.jam_mulai)} WIB</span>
+    <span class="meta">🕐 ${esc(u.jam_mulai)} WIB</span>` : `
+    <span class="meta">📅 Jadwal belum diisi</span>`) + `
     <span class="meta">⏱ ${DURASI_MENIT} menit</span>`;
   $("linkKembali").href = `#kelas=${encodeURIComponent(u.kelas)}`;
   $("linkKembali").hidden = false;
@@ -610,6 +624,19 @@ function tick() {
   if (!ujianAktif) return;
   const { mulai, selesai } = ujianAktif;
   const now = Date.now();
+  const kunci = terkunci(ujianAktif.u);
+  $("d-hitung").classList.toggle("terkunci", kunci);
+  $("btnMulai").textContent = kunci ? "🔒 Soal terkunci" : "Mulai Ujian";
+
+  if (kunci) {
+    pill.hidden = true;
+    $("d-label").textContent = "Status ujian";
+    $("d-hitung").textContent = "Belum dimulai";
+    $("btnMulai").hidden = false;
+    $("btnMulai").disabled = true;
+    $("d-catatan").textContent = "Soal belum bisa dibuka. Muat ulang halaman setelah pengawas mengumumkan jadwal.";
+    return;
+  }
 
   if (now >= selesai) {
     clearInterval(timer);
@@ -645,7 +672,9 @@ function tick() {
 
 // ===== MULAI & SELESAI =====
 function mulaiUjian() {
-  if (!ujianAktif) return;
+  if (!ujianAktif || terkunci(ujianAktif.u)) return;
+  const sekarang = Date.now();
+  if (sekarang < ujianAktif.mulai || sekarang >= ujianAktif.selesai) return;
   sedangJalan = true;
   masukFullscreen();
   $("linkKembali").hidden = true;
@@ -720,7 +749,7 @@ async function init() {
 
     DATA = parseCSV(teks)
       .map(u => ({ ...u, tanggal: normTanggal(u.tanggal), jam_mulai: normJam(u.jam_mulai) }))
-      .filter(u => u.kelas && u.mata_pelajaran && u.form_url);
+      .filter(u => u.kelas && u.mata_pelajaran);
 
     if (!DATA.length) {
       $("errorTeks").textContent = "Belum ada data ujian di sheet.";

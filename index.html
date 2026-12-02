@@ -27,6 +27,14 @@
     --shadow-md: 0 8px 24px rgba(15, 23, 42, .08);
     --shadow-lg: 0 18px 40px rgba(79, 70, 229, .18);
     --ease: cubic-bezier(.22, .61, .36, 1);
+
+    /* glass */
+    --glass-bg: rgba(255, 255, 255, .55);
+    --glass-border: rgba(255, 255, 255, .7);
+    --glass-shadow: 0 12px 32px rgba(30, 27, 75, .18), 0 2px 6px rgba(30, 27, 75, .08);
+    --glass-inner: rgba(255, 255, 255, .9);
+    --glass-active: rgba(255, 255, 255, .85);
+    --nav-h: 74px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -40,6 +48,11 @@
       --primary-soft: #1e2a4a;
       --danger-soft: #3b1518;
       --ok-soft: #14321f;
+      --glass-bg: rgba(22, 34, 56, .55);
+      --glass-border: rgba(255, 255, 255, .12);
+      --glass-shadow: 0 14px 34px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+      --glass-inner: rgba(255, 255, 255, .22);
+      --glass-active: rgba(255, 255, 255, .14);
     }
   }
 
@@ -99,9 +112,10 @@
   /* ===== LAYOUT ===== */
   main {
     flex: 1; width: 100%; max-width: 640px; margin: 0 auto;
-    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    padding: 20px 16px calc(var(--nav-h) + 44px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 16px;
   }
+  body.ujian-jalan main { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .kartu {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);
@@ -137,60 +151,41 @@
     letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
   }
 
-  /* ===== KARTU KELAS ===== */
-  .grid-kelas { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (min-width: 560px) { .grid-kelas { grid-template-columns: 1fr 1fr; } }
-
-  .kelas-card {
-    position: relative; overflow: hidden; text-decoration: none; color: inherit;
-    display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 18px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
-    -webkit-tap-highlight-color: transparent;
-    opacity: 0; animation: munculNaik .55s var(--ease) forwards;
-    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  /* ===== DROPDOWN KELAS ===== */
+  .pilih-box {
+    padding: 18px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
   }
-  .kelas-card::before {
-    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px;
-    border-radius: 0 4px 4px 0;
-    background: linear-gradient(180deg, var(--warna-1), var(--warna-2));
+  .pilih-box label {
+    display: block; margin: 0 2px 10px; font-size: .78rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
   }
-  .kelas-card:hover, .kelas-card:focus-visible {
-    transform: translateY(-3px); box-shadow: var(--shadow-md);
-    border-color: color-mix(in srgb, var(--warna-1) 40%, var(--line));
-    outline: none;
+  .select-wrap { position: relative; }
+  .select-wrap select {
+    width: 100%; appearance: none; -webkit-appearance: none;
+    padding: 15px 48px 15px 16px; font: inherit; font-size: 1.02rem; font-weight: 700;
+    color: var(--text); background: var(--surface-2);
+    border: 1.5px solid var(--line); border-radius: var(--radius-md);
+    cursor: pointer; transition: border-color .2s, box-shadow .2s;
   }
-  .kelas-card:active { transform: scale(.98); transition-duration: .1s; }
-
-  .kelas-ikon {
-    width: 52px; height: 52px; flex: none; border-radius: 16px;
-    background: linear-gradient(135deg, var(--warna-1), var(--warna-2));
-    display: grid; place-items: center; color: #fff;
-    box-shadow: 0 6px 14px color-mix(in srgb, var(--warna-1) 30%, transparent);
-    transition: transform .4s var(--ease);
+  .select-wrap select:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
+  .select-wrap select:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
   }
-  .kelas-ikon svg { width: 24px; height: 24px; }
-  .kelas-card:hover .kelas-ikon { transform: rotate(-5deg) scale(1.05); }
-  .kelas-info { flex: 1; min-width: 0; }
-  .kelas-nama { font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em; }
-  .kelas-sub { font-size: .82rem; color: var(--muted); margin-top: 2px; }
-  .chip {
-    display: inline-block; margin-top: 8px; font-size: .75rem; font-weight: 600;
-    padding: 3px 10px; border-radius: 999px;
-    background: color-mix(in srgb, var(--warna-1) 12%, transparent); color: var(--warna-1);
+  .select-wrap::after {
+    content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px;
+    border-right: 2.5px solid var(--primary); border-bottom: 2.5px solid var(--primary);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
   }
-  .panah {
-    width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center;
-    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
-    transition: transform .3s var(--ease), background .3s, color .3s, border-color .3s;
-  }
-  .panah svg { width: 16px; height: 16px; }
-  .kelas-card:hover .panah {
-    transform: translateX(2px); background: var(--warna-1); color: #fff; border-color: transparent;
+  #listMapel { display: flex; flex-direction: column; gap: 12px; }
+  .kosong {
+    text-align: center; padding: 26px 18px; color: var(--muted); font-size: .92rem;
+    border: 1.5px dashed var(--line); border-radius: var(--radius-lg);
   }
 
   /* ===== DAFTAR UJIAN ===== */
+  #daftar { display: flex; flex-direction: column; gap: 12px; }
   .item {
     display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
     padding: 16px; background: var(--surface); border: 1px solid var(--line);
@@ -222,6 +217,19 @@
     color: var(--primary); font-weight: 600; font-size: .9rem; text-decoration: none;
   }
   .kembali-link:hover { text-decoration: underline; }
+
+  /* ===== BANTUAN ===== */
+  .bantuan-list { display: flex; flex-direction: column; gap: 12px; }
+  .bantuan-item {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+    opacity: 0; animation: munculNaik .5s var(--ease) forwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+  .bantuan-item .ikon svg { width: 22px; height: 22px; }
+  .bantuan-item h3 { margin: 0 0 4px; font-size: .98rem; }
+  .bantuan-item p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
 
   /* ===== DETAIL UJIAN ===== */
   .detail-head { display: flex; flex-direction: column; gap: 6px; }
@@ -268,6 +276,63 @@
     background: var(--surface); border-radius: var(--radius-md);
   }
 
+  /* ===== BOTTOM NAV · GLASSMORPHISM ===== */
+  #bottomNav {
+    position: fixed; z-index: 40;
+    left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(calc(100vw - 28px), 420px); height: var(--nav-h);
+    padding: 7px; display: grid; grid-template-columns: repeat(3, 1fr);
+    border-radius: 30px; isolation: isolate; overflow: hidden;
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(190%); -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-inner), inset 0 -1px 0 rgba(255, 255, 255, .15);
+    animation: naikNav .6s var(--ease) both .2s;
+  }
+  /* kilap (gloss) di separuh atas */
+  #bottomNav::before {
+    content: ""; position: absolute; inset: 0 0 50% 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .06));
+    border-radius: 30px 30px 60% 60% / 30px 30px 18px 18px;
+    opacity: .75;
+  }
+  /* kilau diagonal bergerak halus */
+  #bottomNav::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40%; z-index: -1; pointer-events: none;
+    left: -60%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .45), transparent);
+    animation: kilau 7s ease-in-out infinite 1.5s;
+  }
+  @media (prefers-color-scheme: dark) {
+    #bottomNav::before { opacity: .22; }
+    #bottomNav::after { opacity: .35; }
+  }
+  .nav-indikator {
+    position: absolute; z-index: -1; top: 7px; bottom: 7px; left: 7px;
+    width: calc((100% - 14px) / 3); border-radius: 23px;
+    background: linear-gradient(160deg, var(--glass-active), rgba(255, 255, 255, .25));
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, .22), inset 0 1px 0 rgba(255, 255, 255, .9);
+    transform: translateX(calc(var(--pos, 0) * 100%));
+    transition: transform .45s cubic-bezier(.34, 1.4, .5, 1);
+  }
+  .nav-item {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    text-decoration: none; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .02em;
+    border-radius: 23px; -webkit-tap-highlight-color: transparent;
+    transition: color .3s, transform .2s var(--ease);
+  }
+  .nav-item svg { width: 23px; height: 23px; transition: transform .4s cubic-bezier(.34, 1.56, .5, 1); }
+  .nav-item:active { transform: scale(.92); }
+  .nav-item.aktif { color: var(--primary); }
+  .nav-item.aktif svg { transform: translateY(-1px) scale(1.12); filter: drop-shadow(0 3px 5px rgba(79, 70, 229, .35)); }
+  @media (prefers-color-scheme: dark) { .nav-item.aktif { color: #a5b4fc; } }
+  .nav-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #bottomNav { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+  }
+
   /* ===== TOAST ===== */
   #toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
@@ -277,6 +342,7 @@
     display: none; gap: 12px; align-items: center; justify-content: space-between; z-index: 50;
     animation: naikToast .35s var(--ease);
   }
+  body:not(.ujian-jalan) #toast { bottom: calc(var(--nav-h) + 30px + env(safe-area-inset-bottom)); }
   #toast.tampil { display: flex; }
   #toast button {
     background: #fff; color: #0f172a; border: 0; border-radius: 10px;
@@ -301,6 +367,14 @@
     from { opacity: 0; transform: translate(-50%, 20px); }
     to   { opacity: 1; transform: translate(-50%, 0); }
   }
+  @keyframes naikNav {
+    from { opacity: 0; transform: translate(-50%, 30px) scale(.96); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  @keyframes kilau {
+    0%, 60% { left: -60%; }
+    100%    { left: 130%; }
+  }
   @keyframes denyut {
     0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); }
     50%      { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
@@ -314,6 +388,7 @@
     header h1 { font-size: .92rem; }
     .hero h2 { font-size: 1.35rem; }
     .hitung { font-size: 2.1rem; }
+    .nav-item { font-size: .66rem; }
   }
 </style>
 </head>
@@ -382,6 +457,23 @@
   <div id="ujianWrap" class="ujian-wrap" hidden></div>
 </main>
 
+<!-- Bottom navigation (glassmorphism) -->
+<nav id="bottomNav" aria-label="Menu utama" hidden>
+  <span class="nav-indikator" aria-hidden="true"></span>
+  <a class="nav-item" href="#" data-nav="beranda">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Beranda</span>
+  </a>
+  <a class="nav-item" href="#jadwal" data-nav="jadwal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>
+    <span>Jadwal</span>
+  </a>
+  <a class="nav-item" href="#bantuan" data-nav="bantuan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg>
+    <span>Bantuan</span>
+  </a>
+</nav>
+
 <div id="toast"><span id="toastTeks"></span><button id="toastBtn" hidden>Kembali</button></div>
 
 <script>
@@ -390,17 +482,7 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSAjEMjGMXA5eJ0
 const DURASI_MENIT = 60;
 const ZONA = "+07:00";
 
-const PALET = [
-  ["#4f46e5", "#7c3aed"],
-  ["#0891b2", "#06b6d4"],
-  ["#059669", "#10b981"],
-  ["#d97706", "#f59e0b"],
-  ["#db2777", "#ec4899"],
-  ["#dc2626", "#f97316"],
-];
-
-const IKON_KELAS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>`;
-const IKON_PANAH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const svgB = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
 // ===== ELEMEN & STATE =====
 const $ = id => document.getElementById(id);
@@ -509,6 +591,22 @@ function tampilToast(teks, tombolKembali = false) {
   if (!tombolKembali) setTimeout(() => $("toast").classList.remove("tampil"), 3500);
 }
 
+// ===== BOTTOM NAV =====
+const NAV_URUT = ["beranda", "jadwal", "bantuan"];
+function setNav(nama) {
+  const idx = Math.max(0, NAV_URUT.indexOf(nama));
+  $("bottomNav").style.setProperty("--pos", idx);
+  document.querySelectorAll(".nav-item").forEach(a => {
+    const aktif = a.dataset.nav === nama;
+    a.classList.toggle("aktif", aktif);
+    if (aktif) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
+function navTampil(tampil) {
+  $("bottomNav").hidden = !tampil;
+  document.body.classList.toggle("ujian-jalan", !tampil);
+}
+
 // ===== SUARA =====
 let suaraIndonesia = null;
 function pilihSuara() {
@@ -533,67 +631,106 @@ async function masukFullscreen() {
   try { await document.documentElement.requestFullscreen(); } catch (e) { /* iOS tidak mendukung */ }
 }
 
-// ===== HALAMAN PILIH KELAS =====
-function tampilPilihKelas() {
-  $("judul").textContent = "Pilih Kelas";
+// ===== HALAMAN PILIH KELAS (dropdown) =====
+function tampilPilihKelas(kelasDipilih = "") {
   const daftarKelas = [...new Set(DATA.map(u => u.kelas))];
-  const kartu = daftarKelas.map((k, i) => {
-    const jumlah = DATA.filter(u => u.kelas === k).length;
-    const [w1, w2] = PALET[i % PALET.length];
-    return `
-      <a class="kelas-card" href="#kelas=${encodeURIComponent(k)}"
-         style="--i:${i}; --warna-1:${w1}; --warna-2:${w2}">
-        <div class="kelas-ikon">${IKON_KELAS}</div>
-        <div class="kelas-info">
-          <div class="kelas-nama">${esc(k)}</div>
-          <div class="kelas-sub">Ketuk untuk melihat jadwal</div>
-          <span class="chip">${jumlah} ujian</span>
-        </div>
-        <span class="panah">${IKON_PANAH}</span>
-      </a>`;
-  }).join("");
+  if (!daftarKelas.includes(kelasDipilih)) kelasDipilih = "";
+  $("judul").textContent = kelasDipilih ? `Kelas ${kelasDipilih}` : "Pilih Kelas";
+
+  const opsi = daftarKelas.map(k =>
+    `<option value="${esc(k)}"${k === kelasDipilih ? " selected" : ""}>${esc(k)}</option>`).join("");
 
   $("daftar").innerHTML = `
     <div class="hero fade">
       <div class="salam">SELAMAT DATANG</div>
       <h2>Pilih kelas Anda</h2>
-      <p>Lihat jadwal ujian dan mulai mengerjakan sesuai waktu yang telah ditentukan.</p>
+      <p>Pilih kelas pada menu di bawah, lalu mata pelajaran akan muncul otomatis.</p>
       <div class="motto">
         <strong>Pesan untuk peserta</strong>
         Jangan tergesa-gesa dalam mengerjakan soal. Hasil ujian hari ini adalah masa depan Anda di kemudian hari.
       </div>
     </div>
-    <div class="seksi-judul"><span>Daftar kelas</span><span>${daftarKelas.length}</span></div>
-    <div class="grid-kelas">${kartu}</div>`;
+    <div class="pilih-box fade">
+      <label for="pilihKelas">Kelas</label>
+      <div class="select-wrap">
+        <select id="pilihKelas">
+          <option value="">-- Pilih kelas --</option>
+          ${opsi}
+        </select>
+      </div>
+    </div>
+    <div id="listMapel"></div>`;
+
+  $("pilihKelas").onchange = e => {
+    const k = e.target.value;
+    // replaceState tidak memicu hashchange, jadi halaman tidak dirender ulang
+    history.replaceState(null, "", k ? `#kelas=${encodeURIComponent(k)}` : location.pathname + location.search);
+    $("judul").textContent = k ? `Kelas ${k}` : "Pilih Kelas";
+    renderMapel(k);
+  };
+  renderMapel(kelasDipilih);
   tampilkan("daftar");
 }
 
-// ===== DAFTAR UJIAN PER KELAS =====
-function tampilDaftarKelas(kelas) {
-  $("judul").textContent = `Kelas ${kelas}`;
-  const isi = DATA
-    .map((u, i) => ({ u, i }))
-    .filter(x => x.u.kelas === kelas)
-    .map(({ u, i }, n) => {
-      const st = statusDari(u);
-      const label = st === "jalan" ? "Berlangsung" : st === "habis" ? "Selesai" : "Belum mulai";
-      const cls = st === "jalan" ? "jalan" : st === "habis" ? "habis" : "";
-      return `
-        <a class="item" href="#ujian=${i}" style="--i:${n}">
-          <div class="ikon">${esc(u.mata_pelajaran.charAt(0).toUpperCase())}</div>
-          <div class="info">
-            <div class="judul">${esc(u.mata_pelajaran)}</div>
-            <div class="muted">${esc(teksJadwal(u))}</div>
-          </div>
-          <span class="badge ${cls}">${terkunci(u) ? "🔒 Belum dimulai" : label}</span>
-        </a>`;
-    }).join("");
+function renderMapel(kelas) {
+  if (!kelas) {
+    $("listMapel").innerHTML = `<div class="kosong">Pilih kelas terlebih dahulu untuk melihat daftar mata pelajaran.</div>`;
+    return;
+  }
+  const daftar = DATA.map((u, i) => ({ u, i })).filter(x => x.u.kelas === kelas);
+  $("listMapel").innerHTML = `
+    <div class="seksi-judul"><span>Mata pelajaran</span><span>${daftar.length}</span></div>
+    ${daftar.map(({ u, i }, n) => itemUjian(u, i, n, false)).join("")}`;
+}
+
+// ===== ITEM UJIAN (dipakai di daftar kelas & jadwal) =====
+function itemUjian(u, i, n, denganKelas) {
+  const st = statusDari(u);
+  const label = st === "jalan" ? "Berlangsung" : st === "habis" ? "Selesai" : "Belum mulai";
+  const cls = st === "jalan" ? "jalan" : st === "habis" ? "habis" : "";
+  const sub = (denganKelas ? `${esc(u.kelas)} · ` : "") + esc(teksJadwal(u));
+  return `
+    <a class="item" href="#ujian=${i}" style="--i:${Math.min(n, 12)}">
+      <div class="ikon">${esc(u.mata_pelajaran.charAt(0).toUpperCase())}</div>
+      <div class="info">
+        <div class="judul">${esc(u.mata_pelajaran)}</div>
+        <div class="muted">${sub}</div>
+      </div>
+      <span class="badge ${cls}">${terkunci(u) ? "🔒 Belum dimulai" : label}</span>
+    </a>`;
+}
+
+// ===== JADWAL SEMUA KELAS =====
+function tampilSemuaJadwal() {
+  $("judul").textContent = "Semua Jadwal";
+  const urut = DATA.map((u, i) => ({ u, i })).sort((a, b) => {
+    const ta = jadwalDari(a.u).mulai.getTime(), tb = jadwalDari(b.u).mulai.getTime();
+    return (isNaN(ta) ? Infinity : ta) - (isNaN(tb) ? Infinity : tb);
+  });
   $("daftar").innerHTML = `
-    <div class="seksi-judul"><span>Jadwal ujian</span></div>
-    ${isi}
-    <p style="text-align:center;margin:10px 0 0">
-      <a href="#" class="kembali-link">← Pilih kelas lain</a>
-    </p>`;
+    <div class="seksi-judul"><span>Seluruh ujian</span><span>${urut.length}</span></div>
+    ${urut.map(({ u, i }, n) => itemUjian(u, i, n, true)).join("")}`;
+  tampilkan("daftar");
+}
+
+// ===== BANTUAN =====
+function tampilBantuan() {
+  $("judul").textContent = "Bantuan";
+  const tips = [
+    ["M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "Waktu pengerjaan", `Setiap ujian berlangsung ${DURASI_MENIT} menit sejak jadwal mulai. Timer berjalan otomatis dan tidak bisa dijeda.`],
+    ["M5 11V8a7 7 0 0 1 14 0v3M5 11h14v10H5z", "Soal terkunci", "Soal baru terbuka saat jadwal tiba. Jika masih terkunci, muat ulang halaman setelah pengawas mengumumkan jadwal."],
+    ["M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3", "Mode layar penuh", "Selama ujian, jangan keluar dari layar penuh atau berpindah tab. Aktivitas tersebut tercatat."],
+    ["M20 6 9 17l-5-5", "Setelah selesai", "Tekan tombol Selesai di kanan atas, lalu kembali ke pengawas. Jawaban yang sudah dikirim tidak bisa diubah."],
+  ];
+  $("daftar").innerHTML = `
+    <div class="seksi-judul"><span>Panduan peserta</span></div>
+    <div class="bantuan-list">
+      ${tips.map(([d, j, t], i) => `
+        <div class="bantuan-item" style="--i:${i}">
+          <div class="ikon">${svgB(`<path d="${d}"/>`)}</div>
+          <div><h3>${j}</h3><p>${t}</p></div>
+        </div>`).join("")}
+    </div>`;
   tampilkan("daftar");
 }
 
@@ -676,6 +813,7 @@ function mulaiUjian() {
   const sekarang = Date.now();
   if (sekarang < ujianAktif.mulai || sekarang >= ujianAktif.selesai) return;
   sedangJalan = true;
+  navTampil(false);
   masukFullscreen();
   $("linkKembali").hidden = true;
 
@@ -696,6 +834,7 @@ function akhiriUjian() {
   if (!sedangJalan) return;
   const mapel = ujianAktif ? ujianAktif.u.mata_pelajaran : "";
   sedangJalan = false;
+  navTampil(true);
   pill.hidden = true;
   $("btnSelesai").hidden = true;
   $("ujianWrap").innerHTML = "";
@@ -724,14 +863,21 @@ function routeFromHash() {
   }
 
   const mu = location.hash.match(/ujian=(\d+)/);
-  if (mu && DATA[mu[1]]) { bukaUjian(DATA[mu[1]], Number(mu[1])); return; }
+  if (mu && DATA[mu[1]]) { setNav("beranda"); bukaUjian(DATA[mu[1]], Number(mu[1])); return; }
+
+  // keluar dari halaman detail: hentikan timer detail
+  clearInterval(timer); ujianAktif = null;
 
   const mk = location.hash.match(/kelas=([^&]+)/);
-  if (mk) { tampilDaftarKelas(decodeURIComponent(mk[1])); return; }
+  if (mk) { setNav("beranda"); tampilPilihKelas(decodeURIComponent(mk[1])); return; }
 
+  if (location.hash === "#jadwal") { setNav("jadwal"); tampilSemuaJadwal(); return; }
+  if (location.hash === "#bantuan") { setNav("bantuan"); tampilBantuan(); return; }
+
+  setNav("beranda");
   tampilPilihKelas();
 }
-window.addEventListener("hashchange", routeFromHash);
+window.addEventListener("hashchange", () => { routeFromHash(); window.scrollTo({ top: 0 }); });
 
 // ===== EVENT =====
 $("btnMulai").onclick = mulaiUjian;
@@ -739,6 +885,11 @@ $("btnSelesai").onclick = () => {
   if (confirm("Yakin sudah selesai mengerjakan? Setelah ini halaman ujian akan ditutup.")) akhiriUjian();
 };
 $("toastBtn").onclick = () => { masukFullscreen(); $("toast").classList.remove("tampil"); };
+// Tap Beranda saat sudah di beranda: kembali ke atas
+$("bottomNav").addEventListener("click", e => {
+  const a = e.target.closest(".nav-item");
+  if (a && a.classList.contains("aktif")) window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 // ===== START =====
 async function init() {
@@ -754,8 +905,11 @@ async function init() {
     if (!DATA.length) {
       $("errorTeks").textContent = "Belum ada data ujian di sheet.";
       tampilkan("pesanError");
+      navTampil(true);
       return;
     }
+
+    navTampil(true);
 
     // Dukung link lama ?kelas=... dengan mengubahnya menjadi hash
     const kelasParam = new URLSearchParams(location.search).get("kelas");

@@ -21,6 +21,7 @@
     --danger-soft: #fee2e2;
     --ok: #16a34a;
     --ok-soft: #dcfce7;
+    --warn: #d97706;
     --radius-lg: 22px;
     --radius-md: 16px;
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
@@ -68,6 +69,56 @@
       radial-gradient(1200px 500px at 10% -10%, rgba(79, 70, 229, .10), transparent 60%),
       radial-gradient(900px 480px at 110% 0%, rgba(124, 58, 237, .08), transparent 60%);
     background-attachment: fixed;
+  }
+
+  /* ===== PROTEKSI KONTEN (CSS) ===== */
+  /* Nonaktifkan seleksi teks & callout long-press, kecuali kolom input */
+  body.proteksi, body.proteksi * {
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  body.proteksi input, body.proteksi textarea, body.proteksi select, body.proteksi [contenteditable="true"] {
+    -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+  }
+  img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
+
+  /* Watermark identitas (tidak menghalangi klik) */
+  #watermark {
+    position: fixed; inset: 0; z-index: 45; pointer-events: none;
+    background-repeat: repeat; background-size: 260px 180px;
+  }
+
+  /* Perisai: menutup konten saat halaman tidak aktif (mis. app switcher) */
+  #perisai {
+    position: fixed; inset: 0; z-index: 95; display: none; place-items: center; text-align: center; padding: 24px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+    color: var(--text-2); font-weight: 700;
+  }
+  #perisai.tampil { display: grid; }
+  #perisai svg { width: 44px; height: 44px; color: var(--primary); display: block; margin: 0 auto 10px; }
+  #perisai small { display: block; margin-top: 4px; font-weight: 500; color: var(--muted); }
+
+  /* Notifikasi keamanan (tidak mengganggu) */
+  #peringatan {
+    position: fixed; z-index: 90; left: 50%; top: calc(12px + env(safe-area-inset-top));
+    width: min(92vw, 440px); transform: translate(-50%, -140%);
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-left: 4px solid var(--warn);
+    border-radius: var(--radius-md); box-shadow: 0 14px 34px rgba(15, 23, 42, .22);
+    opacity: 0; pointer-events: none;
+    transition: transform .4s var(--ease), opacity .3s;
+  }
+  #peringatan.tampil { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  #peringatan svg { width: 22px; height: 22px; flex: none; color: var(--warn); margin-top: 1px; }
+  #peringatan strong { display: block; font-size: .9rem; }
+  #peringatan span { display: block; font-size: .82rem; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+
+  /* Cetak diblokir: halaman dikosongkan */
+  @media print {
+    body > * { display: none !important; }
+    body::before { content: "Akses dibatasi! Konten ini dilindungi oleh sistem keamanan aplikasi."; display: block; padding: 40px; font: 700 18px sans-serif; }
   }
 
   /* ===== HEADER ===== */
@@ -495,11 +546,11 @@
   }
 </style>
 </head>
-<body>
+<body class="proteksi">
 
 <header>
   <div class="brand">
-    <img data-logo alt="Logo SMKN Bojonggambir" class="logo">
+    <img data-logo alt="Logo SMKN Bojonggambir" class="logo" draggable="false">
     <div class="brand-teks">
       <div class="sekolah">SMKN Bojonggambir</div>
       <h1 id="judul">Ujian Online</h1>
@@ -548,7 +599,7 @@
     <h2 id="habisJudul">Ujian selesai</h2>
     <p class="muted" id="habisTeks"></p>
     <div class="selesai-sekolah">
-      <img data-logo alt="" class="logo-kecil">
+      <img data-logo alt="" class="logo-kecil" draggable="false">
       <span id="selesaiNama"></span>
     </div>
     <a href="#" class="kembali-link">← Kembali ke beranda</a>
@@ -589,7 +640,7 @@
   <svg class="mengambang m3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
   <svg class="mengambang m4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
   <div class="splash-isi">
-    <div class="logo-bulat besar"><img data-logo alt="Logo sekolah"></div>
+    <div class="logo-bulat besar"><img data-logo alt="Logo sekolah" draggable="false"></div>
     <div class="splash-kecil">Selamat datang di</div>
     <h1 id="spNama"></h1>
     <div class="splash-garis"></div>
@@ -604,12 +655,30 @@
 
 <div id="toast"><span id="toastTeks"></span><button id="toastBtn" hidden>Kembali</button></div>
 
+<!-- Lapisan proteksi -->
+<div id="watermark" aria-hidden="true"></div>
+<div id="perisai" aria-hidden="true">
+  <div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    Konten disembunyikan
+    <small>Kembali ke halaman ini untuk melanjutkan.</small>
+  </div>
+</div>
+<div id="peringatan" role="alert" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><path d="M12 8v4M12 16h.01"/></svg>
+  <div><strong id="perTitle">Akses dibatasi!</strong><span id="perTeks">Konten ini dilindungi oleh sistem keamanan aplikasi.</span></div>
+</div>
+
 <script>
 // ===== KONFIGURASI =====
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSAjEMjGMXA5eJ00lO_4x5mtG4RgEWQ0mrpo_HPgSV6Xb_vGbLDcb20bKAWpnBZ-0zpAC4lldML-YGR/pub?gid=0&single=true&output=csv";
 const DURASI_MENIT = 60;
 const ZONA = "+07:00";
 const LOGO = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgz1tbb8TSawO2lHGi_GXN3Il5CtrN_K125hSy7D8NxvBFL6bywiebvkalj_6oRIBVxEm_zj84j6ZAlhKmaEOqjIeGHXe9SWw0HQipKs3aL8iy7K1Dc_Pd9SHMVZsOQrb99qTK78Wmee7StIKKzzfST5YU_CkGSAz3MuMJsrSL_nHt37c5AzIe8B7HodnQ/s320/LOGO%20SMKN%20BOJONGGAMBIR.png";
+
+// Endpoint audit log (opsional). Isi dengan URL backend/Apps Script yang menerima POST JSON.
+// Kosong = log hanya disimpan di memori halaman (hilang saat ditutup).
+const LOG_ENDPOINT = "";
 
 // Identitas sekolah (ubah di sini)
 const SEKOLAH = {
@@ -813,7 +882,7 @@ function tampilPilihKelas(kelasDipilih = "") {
 
   $("daftar").innerHTML = `
     <div class="hero fade">
-      <div class="logo-bulat"><img src="${LOGO}" alt="Logo ${esc(SEKOLAH.singkat)}"></div>
+      <div class="logo-bulat"><img src="${LOGO}" alt="Logo ${esc(SEKOLAH.singkat)}" draggable="false"></div>
       <div class="salam">Selamat datang di</div>
       <h2>${esc(SEKOLAH.nama)}</h2>
       <p>${esc(SEKOLAH.tagline)}${SEKOLAH.alamat ? " · " + esc(SEKOLAH.alamat) : ""}</p>
@@ -898,6 +967,7 @@ function tampilBantuan() {
     ["M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "Waktu pengerjaan", `Setiap ujian berlangsung ${DURASI_MENIT} menit sejak jadwal mulai. Timer berjalan otomatis dan tidak bisa dijeda.`],
     ["M5 11V8a7 7 0 0 1 14 0v3M5 11h14v10H5z", "Soal terkunci", "Soal baru terbuka saat jadwal tiba. Jika masih terkunci, muat ulang halaman setelah pengawas mengumumkan jadwal."],
     ["M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3", "Mode layar penuh", "Selama ujian, jangan keluar dari layar penuh atau berpindah tab. Aktivitas tersebut tercatat."],
+    ["M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z", "Konten dilindungi", "Soal ujian tidak boleh disalin, difoto, atau direkam. Menyalin, mencetak, dan membuka alat pengembang akan memunculkan peringatan dan dapat dilaporkan ke pengawas."],
     ["M20 6 9 17l-5-5", "Setelah selesai", "Tekan tombol Selesai di kanan atas, lalu kembali ke pengawas. Jawaban yang sudah dikirim tidak bisa diubah."],
   ];
   $("daftar").innerHTML = `
@@ -1004,6 +1074,7 @@ function mulaiUjian() {
   $("ujianWrap").innerHTML = `
     <iframe src="${esc(formUrl(u.form_url))}"
       sandbox="allow-scripts allow-forms allow-same-origin"
+      referrerpolicy="no-referrer"
       allow="fullscreen"></iframe>`;
   tampilkan("ujianWrap");
   tick();
@@ -1061,6 +1132,163 @@ document.addEventListener("visibilitychange", () => {
   if (sedangJalan && !document.hidden) tampilToast(`Tercatat keluar dari halaman ujian (${pindahTab}x).`);
 });
 
+// ===== PROTEKSI KONTEN =====
+// Catatan: semua proteksi di sisi browser hanya bersifat pencegah (deterrent), bukan jaminan.
+// Screenshot/perekaman layar/kamera eksternal/DevTools tidak dapat diblokir sepenuhnya oleh halaman web.
+// Pengamanan sesungguhnya harus di sisi server (lihat PROTEKSI.md).
+const Proteksi = (() => {
+  const SESI = (crypto.getRandomValues ? Array.from(crypto.getRandomValues(new Uint8Array(3)), b => b.toString(16).padStart(2, "0")).join("") : Math.random().toString(16).slice(2, 8)).toUpperCase();
+  const log = [];                  // hanya di memori, tidak ke localStorage/sessionStorage
+  let jumlah = 0;
+  let terakhir = { jenis: "", t: 0 };
+  let sembunyiTimer = null;
+
+  const dalamInput = el => !!(el && el.closest && el.closest("input, textarea, select, [contenteditable='true']"));
+  const targetInput = e => dalamInput(e.target) || dalamInput(document.activeElement);
+
+  // --- Notifikasi profesional & tidak mengganggu (dibatasi frekuensinya) ---
+  function peringatan(jenis, pesan) {
+    const now = Date.now();
+    jumlah++;
+    catat(jenis);
+    if (jenis === terakhir.jenis && now - terakhir.t < 3000) return;  // cegah spam notifikasi
+    terakhir = { jenis, t: now };
+    $("perTitle").textContent = "Akses dibatasi!";
+    $("perTeks").textContent = jumlah >= 5
+      ? "Aktivitas yang dibatasi tercatat berulang kali dan dapat ditinjau oleh pengawas."
+      : (pesan || "Konten ini dilindungi oleh sistem keamanan aplikasi.");
+    const el = $("peringatan");
+    el.classList.add("tampil");
+    clearTimeout(sembunyiTimer);
+    sembunyiTimer = setTimeout(() => el.classList.remove("tampil"), 3500);
+  }
+
+  // --- Audit log (memori + opsional kirim ke backend; tidak mengeluarkan siswa) ---
+  function catat(jenis) {
+    const entri = {
+      sesi: SESI, jenis, waktu: new Date().toISOString(),
+      kelas: ujianAktif ? ujianAktif.u.kelas : "", mapel: ujianAktif ? ujianAktif.u.mata_pelajaran : "",
+      ujian: !!sedangJalan
+    };
+    log.push(entri);
+    if (log.length > 50) log.shift();
+    if (LOG_ENDPOINT) {
+      try { navigator.sendBeacon(LOG_ENDPOINT, new Blob([JSON.stringify(entri)], { type: "text/plain" })); } catch (e) {}
+    }
+  }
+
+  // --- Watermark berulang (identitas aplikasi + kode sesi) ---
+  function pasangWatermark() {
+    const teks = `${SEKOLAH.singkat} · ${SESI}`.replace(/[<>&"']/g, "");
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='180'><text x='130' y='94' text-anchor='middle' transform='rotate(-24 130 90)' font-family='sans-serif' font-size='13' font-weight='700' fill='#64748b' fill-opacity='0.17'>${teks}</text></svg>`;
+    $("watermark").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+
+  // --- Perisai saat halaman tidak aktif (mis. app switcher / ganti tab) ---
+  function perisai(tampil) { $("perisai").classList.toggle("tampil", tampil); }
+
+  // --- Heuristik DevTools terdock (hanya peringatan; bisa false positive, jadi tidak ada tindakan keras) ---
+  let devHit = 0, devTerbuka = false;
+  function cekDevtools() {
+    if (document.hidden || matchMedia("(pointer: coarse)").matches) return;
+    const lebar = window.outerWidth - window.innerWidth > 220;
+    const tinggi = window.outerHeight - window.innerHeight > 280;
+    if (lebar || tinggi) {
+      devHit++;
+      if (devHit >= 3 && !devTerbuka) { devTerbuka = true; peringatan("devtools", "Terdeteksi aktivitas inspeksi halaman. Mohon tutup alat pengembang."); }
+    } else { devHit = 0; devTerbuka = false; }
+  }
+
+  function init() {
+    pasangWatermark();
+
+    // Cegah watermark dihapus lewat inspect (dipasang kembali bila hilang)
+    new MutationObserver(() => {
+      if (!document.getElementById("watermark")) {
+        const w = document.createElement("div");
+        w.id = "watermark"; w.setAttribute("aria-hidden", "true");
+        document.body.appendChild(w); pasangWatermark();
+      }
+    }).observe(document.body, { childList: true });
+
+    // Klik kanan / menu konteks (input tetap normal)
+    document.addEventListener("contextmenu", e => {
+      if (dalamInput(e.target)) return;
+      e.preventDefault();
+      peringatan("kontekmenu", "Menu klik kanan dinonaktifkan pada halaman ini.");
+    });
+
+    // Seleksi teks
+    document.addEventListener("selectstart", e => { if (!dalamInput(e.target)) e.preventDefault(); });
+
+    // Copy / cut / paste di luar kolom input
+    ["copy", "cut"].forEach(n => document.addEventListener(n, e => {
+      if (targetInput(e)) return;
+      e.preventDefault();
+      try { e.clipboardData && e.clipboardData.setData("text/plain", ""); } catch (_) {}
+      peringatan("salin", "Menyalin konten tidak diizinkan.");
+    }));
+    document.addEventListener("paste", e => {
+      if (targetInput(e)) return;
+      e.preventDefault();
+      peringatan("tempel", "Menempel konten tidak diizinkan pada area ini.");
+    });
+
+    // Drag & drop gambar / elemen
+    document.addEventListener("dragstart", e => { if (!dalamInput(e.target)) e.preventDefault(); });
+    document.addEventListener("drop", e => { if (!dalamInput(e.target)) e.preventDefault(); });
+    document.addEventListener("dragover", e => { if (!dalamInput(e.target)) e.preventDefault(); });
+
+    // Gambar: tidak bisa di-drag / disimpan lewat interaksi biasa
+    const kunciGambar = () => document.querySelectorAll("img").forEach(i => { i.draggable = false; i.setAttribute("oncontextmenu", "return false"); });
+    kunciGambar();
+    new MutationObserver(kunciGambar).observe(document.body, { childList: true, subtree: true });
+
+    // Shortcut keyboard
+    document.addEventListener("keydown", e => {
+      const ctrl = e.ctrlKey || e.metaKey;
+      const c = e.code;
+      let blok = null;
+
+      if (e.key === "F12") blok = ["inspeksi", "Alat pengembang tidak diizinkan."];
+      else if (ctrl && e.shiftKey && ["KeyI", "KeyJ", "KeyC", "KeyK"].includes(c)) blok = ["inspeksi", "Alat pengembang tidak diizinkan."];
+      else if (e.metaKey && e.altKey && ["KeyI", "KeyJ", "KeyC", "KeyU"].includes(c)) blok = ["inspeksi", "Alat pengembang tidak diizinkan."];
+      else if (ctrl && c === "KeyU") blok = ["sumber", "Melihat kode sumber tidak diizinkan."];
+      else if (ctrl && c === "KeyS") blok = ["simpan", "Menyimpan halaman tidak diizinkan."];
+      else if (ctrl && c === "KeyP") blok = ["cetak", "Mencetak halaman tidak diizinkan."];
+      else if (ctrl && ["KeyC", "KeyX", "KeyA", "KeyV"].includes(c) && !targetInput(e)) blok = ["salin", "Menyalin atau menempel konten tidak diizinkan."];
+
+      if (blok) { e.preventDefault(); e.stopPropagation(); peringatan(blok[0], blok[1]); }
+    }, true);
+
+    // PrintScreen: hanya bisa ditebak lewat keyup; kosongkan clipboard sebisanya
+    document.addEventListener("keyup", e => {
+      if (e.key === "PrintScreen" || e.code === "PrintScreen") {
+        try { navigator.clipboard && navigator.clipboard.writeText(""); } catch (_) {}
+        peringatan("screenshot", "Pengambilan layar terdeteksi. Konten ujian tidak boleh disebarkan.");
+      }
+    });
+
+    // Cetak
+    window.addEventListener("beforeprint", () => peringatan("cetak", "Mencetak halaman tidak diizinkan."));
+
+    // Perisai saat halaman disembunyikan + catat bila sedang ujian
+    document.addEventListener("visibilitychange", () => {
+      perisai(document.hidden);
+      if (document.hidden && sedangJalan) catat("keluar-halaman");
+    });
+    window.addEventListener("pagehide", () => perisai(true));
+    window.addEventListener("pageshow", () => perisai(document.hidden));
+
+    // Heuristik DevTools (ringan, 1 cek per 2,5 detik)
+    setInterval(cekDevtools, 2500);
+
+    try { console.log("%cBerhenti!", "color:#dc2626;font-size:28px;font-weight:800", "\nKonsol ini dipantau oleh sistem keamanan sekolah. Jangan menempelkan kode apa pun di sini."); } catch (_) {}
+  }
+
+  return { init, peringatan, catat, get log() { return log.slice(); }, sesi: SESI };
+})();
+
 // ===== ROUTING =====
 function routeFromHash() {
   // Selama ujian berjalan, siswa tidak boleh pindah halaman
@@ -1117,6 +1345,7 @@ function tutupSplash() {
   document.body.classList.remove("splash-aktif");
   setTimeout(() => { sp.hidden = true; }, 700);
 }
+// Hanya bendera non-sensitif ("sambutan") yang disimpan di sessionStorage
 try { if (sessionStorage.getItem("sambutan")) $("splash").hidden = true; } catch (e) {}
 if (!$("splash").hidden) document.body.classList.add("splash-aktif");
 $("btnMasuk").onclick = () => {
@@ -1133,6 +1362,8 @@ $("bottomNav").addEventListener("click", e => {
 });
 
 // ===== START =====
+Proteksi.init();
+
 async function init() {
   try {
     const res = await fetch(CSV_URL, { cache: "no-store" });

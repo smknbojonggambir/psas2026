@@ -105,7 +105,7 @@ async function muat() {
 
 $("form").onsubmit = async e => {
   e.preventDefault();
-  if (!APPS_URL) { $("salah").textContent = "APPS_URL belum diisi di monitor.html."; $("salah").hidden = false; return; }
+  if (!APPS_URL) { $("salah").textContent = "https://script.google.com/macros/s/AKfycbyTxrTI9NiKShi_Q-plmyETWLg984dPsAYc0PK3MJeOxcSVdoxIMtL6WKqkogASmis2/exec"; $("salah").hidden = false; return; }
   pin = $("pin").value;
   $("salah").hidden = true;
   if (await muat()) {

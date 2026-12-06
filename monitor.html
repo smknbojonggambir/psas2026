@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#1e1b4b">
 <title>Monitor Perangkat · SMKN Bojonggambir</title>
 <style>
-  :root { --primary:#4f46e5; --bg:#f5f7fb; --surface:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --ok:#16a34a; --ok-soft:#dcfce7; --danger:#dc2626; --soft:#eef2ff; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0b1120; --surface:#111a2e; --text:#e2e8f0; --muted:#94a3b8; --line:#263449; --ok-soft:#14321f; --soft:#1e2a4a; } }
+  :root { --primary:#4f46e5; --bg:#f5f7fb; --surface:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --ok:#16a34a; --ok-soft:#dcfce7; --danger:#dc2626; --danger-soft:#fee2e2; --soft:#eef2ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1120; --surface:#111a2e; --text:#e2e8f0; --muted:#94a3b8; --line:#263449; --ok-soft:#14321f; --danger-soft:#3b1518; --soft:#1e2a4a; } }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; overflow-wrap:anywhere; }
   header { padding: calc(14px + env(safe-area-inset-top)) 16px 14px; background:linear-gradient(135deg,#312e81,var(--primary)); color:#fff; }
@@ -15,11 +15,12 @@
   header p { margin:2px 0 0; font-size:.8rem; opacity:.8; }
   main { max-width:720px; margin:0 auto; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; }
   .kartu { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; }
-  .angka { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .angka .kartu { text-align:center; }
-  .angka b { display:block; font-size:clamp(2rem,10vw,2.8rem); font-variant-numeric:tabular-nums; line-height:1.1; }
-  .angka span { font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .angka { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .angka .kartu { text-align:center; padding:14px 8px; }
+  .angka b { display:block; font-size:clamp(1.8rem,9vw,2.6rem); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .angka span { font-size:.68rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
   .angka .on b { color:var(--ok); }
+  .angka .bad b { color:var(--danger); }
   form { display:flex; gap:8px; }
   input { flex:1; min-width:0; min-height:48px; padding:0 14px; font:inherit; font-size:1rem; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); color:var(--text); }
   button { min-height:48px; padding:0 20px; border:0; border-radius:14px; background:var(--primary); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
@@ -27,12 +28,16 @@
   h2 { margin:0 0 10px; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .baris { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:.88rem; }
   .baris:first-of-type { border-top:0; }
+  .baris.langgar { background:var(--danger-soft); margin:0 -10px; padding:10px; border-radius:12px; border-top:0; }
   .titik { width:10px; height:10px; border-radius:50%; background:var(--line); flex:none; }
   .titik.on { background:var(--ok); box-shadow:0 0 0 4px var(--ok-soft); }
   .baris .info { flex:1; min-width:0; }
   .baris .sub { color:var(--muted); font-size:.78rem; }
+  .baris .peringatan { color:var(--danger); font-size:.78rem; font-weight:700; margin-top:2px; }
   .baris time { color:var(--muted); font-size:.75rem; white-space:nowrap; }
   .status { font-size:.78rem; color:var(--muted); text-align:center; }
+  #banner { position:sticky; top:8px; z-index:10; background:var(--danger); color:#fff; border-radius:14px; padding:12px 14px; font-size:.9rem; font-weight:600; box-shadow:0 10px 24px rgba(220,38,38,.35); display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  #banner button { min-height:36px; padding:0 12px; background:#fff; color:var(--danger); font-size:.8rem; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -42,6 +47,8 @@
   <p>SMK Negeri Bojonggambir · Ujian Online</p>
 </header>
 <main>
+  <div id="banner" hidden><span id="bannerTeks"></span><button id="bannerTutup">Tutup</button></div>
+
   <section id="login" class="kartu">
     <h2>Masukkan PIN</h2>
     <form id="form">
@@ -53,8 +60,9 @@
 
   <section id="isi" hidden>
     <div class="angka">
-      <div class="kartu on"><b id="online">0</b><span>Online sekarang</span></div>
-      <div class="kartu"><b id="total">0</b><span>Total perangkat</span></div>
+      <div class="kartu on"><b id="online">0</b><span>Online</span></div>
+      <div class="kartu"><b id="total">0</b><span>Total</span></div>
+      <div class="kartu bad"><b id="langgar">0</b><span>Perlu dicek</span></div>
     </div>
     <div class="kartu" style="margin-top:14px">
       <h2>Daftar perangkat</h2>
@@ -70,6 +78,8 @@ const APPS_URL = "https://script.google.com/macros/s/AKfycbxqm3tai0tsz0PUICNPheA
 const BATAS_ONLINE_MS = 120000;
 const $ = id => document.getElementById(id);
 let pin = ""; let timer = null;
+let langgarTerakhir = null;   // waktu pelanggaran terbaru yang sudah dilihat
+let audioCtx = null;
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
 function lalu(ms) {
@@ -79,6 +89,49 @@ function lalu(ms) {
   return Math.floor(d / 3600) + " jam lalu";
 }
 
+// bunyi peringatan + getar
+function bunyi() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    [0, .25, .5].forEach(t => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "square"; o.frequency.value = 880;
+      g.gain.setValueAtTime(.0001, audioCtx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.2, audioCtx.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + t + .18);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .2);
+    });
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+
+function cekPelanggaranBaru(daftar) {
+  const baru = daftar.filter(x => x.waktuLanggar && (langgarTerakhir === null ? false : x.waktuLanggar > langgarTerakhir));
+  const maks = daftar.reduce((m, x) => Math.max(m, x.waktuLanggar || 0), 0);
+  if (langgarTerakhir === null || maks > langgarTerakhir) langgarTerakhir = maks;
+  if (!baru.length) return;
+  const x = baru.sort((a, b) => b.waktuLanggar - a.waktuLanggar)[0];
+  $("bannerTeks").textContent = `⚠ Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel || "-"}): ${x.alasan}`;
+  $("banner").hidden = false;
+  bunyi();
+  document.title = "⚠ Pelanggaran! · Monitor";
+}
+// Peringatan saat perangkat yang tadinya online di tengah ujian tiba-tiba tidak terlihat lagi
+const onlineSebelum = {};
+function cekKeluar(daftar) {
+  const keluar = daftar.filter(x => x.mapel && onlineSebelum[x.id] === true && !x.on);
+  daftar.forEach(x => { onlineSebelum[x.id] = x.on; });
+  if (!keluar.length) return;
+  const x = keluar[0];
+  $("bannerTeks").textContent = `⚠ Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel}) tidak terlihat lagi, kemungkinan keluar halaman` + (keluar.length > 1 ? ` (+${keluar.length - 1} lainnya)` : "");
+  $("banner").hidden = false;
+  bunyi();
+  document.title = "⚠ Perangkat hilang! · Monitor";
+}
+$("bannerTutup").onclick = () => { $("banner").hidden = true; document.title = "Monitor Perangkat · SMKN Bojonggambir"; };
+
 async function muat() {
   try {
     const res = await fetch(APPS_URL + "?aksi=data&pin=" + encodeURIComponent(pin), { cache: "no-store" });
@@ -87,13 +140,29 @@ async function muat() {
     $("login").hidden = true; $("isi").hidden = false;
     $("online").textContent = d.online;
     $("total").textContent = d.total;
-    $("daftar").innerHTML = d.perangkat.length ? d.perangkat.map(x => {
-      const on = d.sekarang - x.terakhir < BATAS_ONLINE_MS;
+    // Deteksi dari data yang sudah ada: perangkat yang sedang mengerjakan (punya mapel) lalu berhenti
+    // mengirim tanda "masih ada" = kemungkinan keluar halaman/menutup tab/mengunci layar.
+    d.perangkat.forEach(x => {
+      const jeda = d.sekarang - x.terakhir;
+      x.on = jeda < BATAS_ONLINE_MS;
+      x.curiga = !!x.mapel && !x.on && jeda < 30 * 60000;
+      x.bermasalah = x.pelanggaran > 0 || x.curiga;
+    });
+    $("langgar").textContent = d.perangkat.filter(x => x.bermasalah).length;
+    // yang bermasalah tampil paling atas
+    const urut = [...d.perangkat].sort((a, b) => b.bermasalah - a.bermasalah || b.terakhir - a.terakhir);
+    $("daftar").innerHTML = urut.length ? urut.map(x => {
+      const on = x.on;
       const sub = [x.jenis, x.kelas && ("Kelas " + x.kelas), x.mapel].filter(Boolean).join(" · ");
-      return `<div class="baris"><span class="titik ${on ? "on" : ""}"></span>
-        <div class="info"><div>Perangkat ${esc(x.id)}</div><div class="sub">${esc(sub)}</div></div>
+      const warn = x.pelanggaran > 0
+        ? `<div class="peringatan">⚠ ${x.pelanggaran}× · ${esc(x.alasan)} (${lalu(d.sekarang - x.waktuLanggar)})</div>`
+        : x.curiga ? `<div class="peringatan">⚠ Tidak aktif ${lalu(d.sekarang - x.terakhir).replace(" lalu", "")} · kemungkinan keluar halaman</div>` : "";
+      return `<div class="baris ${x.bermasalah ? "langgar" : ""}"><span class="titik ${on ? "on" : ""}"></span>
+        <div class="info"><div>Perangkat ${esc(x.id)}</div><div class="sub">${esc(sub)}</div>${warn}</div>
         <time>${lalu(d.sekarang - x.terakhir)}</time></div>`;
     }).join("") : '<p class="status">Belum ada perangkat.</p>';
+    cekPelanggaranBaru(d.perangkat);
+    cekKeluar(d.perangkat);
     $("status").textContent = "Diperbarui otomatis tiap 10 detik · " + new Date().toLocaleTimeString("id-ID");
     return true;
   } catch (e) {

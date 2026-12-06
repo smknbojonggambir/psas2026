@@ -38,6 +38,25 @@
   .status { font-size:.78rem; color:var(--muted); text-align:center; }
   #banner { position:sticky; top:8px; z-index:10; background:var(--danger); color:#fff; border-radius:14px; padding:12px 14px; font-size:.9rem; font-weight:600; box-shadow:0 10px 24px rgba(220,38,38,.35); display:flex; justify-content:space-between; gap:10px; align-items:center; }
   #banner button { min-height:36px; padding:0 12px; background:#fff; color:var(--danger); font-size:.8rem; }
+  /* statistik */
+  #statistik { display:flex; flex-direction:column; gap:14px; margin-top:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:600px) { .grid2 { grid-template-columns:1fr 1fr; } }
+  .bar-row { display:flex; align-items:center; gap:10px; margin:9px 0; font-size:.84rem; }
+  .bar-row .nm { width:86px; flex:none; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-row .tr { flex:1; height:14px; background:var(--soft); border-radius:999px; overflow:hidden; display:flex; }
+  .bar-row .tr i { display:block; height:100%; }
+  .bar-row .n { width:64px; flex:none; text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+  .bar-row .n small { color:var(--muted); font-weight:600; }
+  .seg-on { background:var(--ok); }
+  .seg-off { background:#94a3b8; }
+  .seg-bad { background:var(--danger); }
+  .seg-pri { background:var(--primary); }
+  .legenda { display:flex; flex-wrap:wrap; gap:12px; font-size:.75rem; color:var(--muted); margin-top:12px; }
+  .legenda i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .kosong-graf { color:var(--muted); font-size:.85rem; text-align:center; padding:10px 0; }
+  svg.garis { width:100%; height:auto; display:block; }
+  svg.garis text { font-size:11px; fill:var(--muted); font-family:inherit; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -63,6 +82,22 @@
       <div class="kartu on"><b id="online">0</b><span>Online</span></div>
       <div class="kartu"><b id="total">0</b><span>Total</span></div>
       <div class="kartu bad"><b id="langgar">0</b><span>Perlu dicek</span></div>
+    </div>
+    <div id="statistik">
+      <div class="kartu">
+        <h2>Perangkat masuk dari waktu ke waktu</h2>
+        <div id="grafWaktu"></div>
+      </div>
+      <div class="grid2">
+        <div class="kartu">
+          <h2>Perangkat per kelas</h2>
+          <div id="grafKelas"></div>
+        </div>
+        <div class="kartu">
+          <h2>Jenis perangkat</h2>
+          <div id="grafJenis"></div>
+        </div>
+      </div>
     </div>
     <div class="kartu" style="margin-top:14px">
       <h2>Daftar perangkat</h2>
@@ -132,6 +167,81 @@ function cekKeluar(daftar) {
 }
 $("bannerTutup").onclick = () => { $("banner").hidden = true; document.title = "Monitor Perangkat · SMKN Bojonggambir"; };
 
+// ===== STATISTIK GRAFIK =====
+function gambarStatistik(d) {
+  const P = d.perangkat;
+  const kosong = '<div class="kosong-graf">Belum ada data.</div>';
+  const jam = t => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+
+  // 1) Per kelas: batang bertumpuk (perlu dicek / online / tidak aktif)
+  const kelas = {};
+  P.forEach(x => {
+    const k = x.kelas || "Belum mulai";
+    const s = kelas[k] || (kelas[k] = { on: 0, off: 0, bad: 0, tot: 0 });
+    s.tot++;
+    if (x.bermasalah) s.bad++; else if (x.on) s.on++; else s.off++;
+  });
+  const namaKelas = Object.keys(kelas).sort((a, b) => kelas[b].tot - kelas[a].tot || a.localeCompare(b));
+  const maks = Math.max(1, ...namaKelas.map(k => kelas[k].tot));
+  const lebar = n => (n / maks * 100).toFixed(1) + "%";
+  $("grafKelas").innerHTML = namaKelas.length
+    ? namaKelas.map(k => {
+        const s = kelas[k];
+        return `<div class="bar-row"><span class="nm" title="${esc(k)}">${esc(k)}</span>
+          <span class="tr"><i class="seg-bad" style="width:${lebar(s.bad)}"></i><i class="seg-on" style="width:${lebar(s.on)}"></i><i class="seg-off" style="width:${lebar(s.off)}"></i></span>
+          <span class="n">${s.tot}</span></div>`;
+      }).join("") +
+      '<div class="legenda"><span><i class="seg-on"></i>Online</span><span><i class="seg-off"></i>Tidak aktif</span><span><i class="seg-bad"></i>Perlu dicek</span></div>'
+    : kosong;
+
+  // 2) Jenis perangkat
+  const jenis = {};
+  P.forEach(x => { const j = x.jenis || "Lainnya"; jenis[j] = (jenis[j] || 0) + 1; });
+  const namaJenis = Object.keys(jenis).sort((a, b) => jenis[b] - jenis[a]);
+  $("grafJenis").innerHTML = namaJenis.length
+    ? namaJenis.map(j => {
+        const persen = Math.round(jenis[j] / P.length * 100);
+        return `<div class="bar-row"><span class="nm" title="${esc(j)}">${esc(j)}</span>
+          <span class="tr"><i class="seg-pri" style="width:${persen}%"></i></span>
+          <span class="n">${jenis[j]} <small>${persen}%</small></span></div>`;
+      }).join("")
+    : kosong;
+
+  // 3) Perangkat masuk per waktu (kumulatif)
+  const waktu = P.map(x => x.pertama).filter(t => t > 0).sort((a, b) => a - b);
+  if (!waktu.length) { $("grafWaktu").innerHTML = kosong; return; }
+  const awal = waktu[0], akhir = Math.max(d.sekarang, waktu[waktu.length - 1]);
+  const span = akhir - awal, MNT = 60000;
+  let step = (span <= 180 * MNT ? 5 : span <= 720 * MNT ? 15 : 60) * MNT;
+  while (span / step > 60) step *= 2;
+  const n = Math.max(1, Math.ceil(span / step));
+  const total = waktu.length;
+  const L = 36, R = 590, T = 12, B = 160;       // area gambar di viewBox 600x190
+  const titik = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i === n ? akhir : awal + i * step;
+    const cnt = waktu.filter(w => w <= t).length;
+    titik.push([L + (R - L) * i / n, B - (B - T) * cnt / total, cnt]);
+  }
+  const garis = titik.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const area = `${L},${B} ${garis} ${R},${B}`;
+  const grid = [0, .5, 1].map(f => {
+    const y = B - (B - T) * f;
+    return `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" style="stroke:var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${Math.round(total * f)}</text>`;
+  }).join("");
+  const dots = n <= 12 ? titik.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" style="fill:var(--primary)"><title>${p[2]} perangkat</title></circle>`).join("") : "";
+  $("grafWaktu").innerHTML = `
+    <svg class="garis" viewBox="0 0 600 190" role="img" aria-label="Grafik jumlah perangkat yang masuk dari waktu ke waktu">
+      ${grid}
+      <polygon points="${area}" style="fill:var(--primary);opacity:.15"/>
+      <polyline points="${garis}" fill="none" style="stroke:var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      <text x="${L}" y="182" text-anchor="start">${jam(awal)}</text>
+      <text x="${R}" y="182" text-anchor="end">${jam(akhir)}</text>
+    </svg>
+    <div class="legenda"><span>Total ${total} perangkat · pertama masuk pukul ${jam(awal)}</span></div>`;
+}
+
 async function muat() {
   try {
     const res = await fetch(APPS_URL + "?aksi=data&pin=" + encodeURIComponent(pin), { cache: "no-store" });
@@ -163,6 +273,7 @@ async function muat() {
     }).join("") : '<p class="status">Belum ada perangkat.</p>';
     cekPelanggaranBaru(d.perangkat);
     cekKeluar(d.perangkat);
+    gambarStatistik(d);
     $("status").textContent = "Diperbarui otomatis tiap 10 detik · " + new Date().toLocaleTimeString("id-ID");
     return true;
   } catch (e) {

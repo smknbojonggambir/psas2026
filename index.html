@@ -1286,6 +1286,7 @@ function mulaiUjian() {
   tampilkan("ujianWrap");
   tick();
   ukurHeader();
+  lapor();
 }
 
 function akhiriUjian(mode = "selesai") {
@@ -1407,6 +1408,38 @@ $("bottomNav").addEventListener("click", e => {
   const a = e.target.closest(".nav-item");
   if (a && a.classList.contains("aktif")) window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+// ===== PENCATAT PERANGKAT =====
+// Tempel URL Web App dari Google Apps Script di sini (lihat apps-script.gs). Kosong = pencatatan nonaktif.
+const APPS_URL = "https://script.google.com/macros/s/AKfycbyTxrTI9NiKShi_Q-plmyETWLg984dPsAYc0PK3MJeOxcSVdoxIMtL6WKqkogASmis2/exec";
+
+function idPerangkat() {
+  try {
+    let id = localStorage.getItem("idPerangkat");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem("idPerangkat", id);
+    }
+    return id;
+  } catch (e) { return "anon-" + Math.random().toString(36).slice(2, 10); }
+}
+function jenisPerangkat() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua)) return "iPhone/iPad";
+  if (/Android/i.test(ua)) return "Android";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/Macintosh/i.test(ua)) return "Mac";
+  if (/Linux/i.test(ua)) return "Linux";
+  return "Lainnya";
+}
+function lapor() {
+  if (!APPS_URL) return;
+  const q = new URLSearchParams({ aksi: "catat", id: idPerangkat(), jenis: jenisPerangkat() });
+  if (ujianAktif && sedangJalan) { q.set("kelas", ujianAktif.u.kelas); q.set("mapel", ujianAktif.u.mata_pelajaran); }
+  try { fetch(APPS_URL + "?" + q, { mode: "no-cors", keepalive: true }).catch(() => {}); } catch (e) {}
+}
+lapor();
+setInterval(() => { if (!document.hidden) lapor(); }, 60000);   // tanda "masih online" tiap 1 menit
 
 // ===== START =====
 async function init() {

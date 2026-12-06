@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e1b4b">
+<title>Monitor Perangkat · SMKN Bojonggambir</title>
+<style>
+  :root { --primary:#4f46e5; --bg:#f5f7fb; --surface:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --ok:#16a34a; --ok-soft:#dcfce7; --danger:#dc2626; --soft:#eef2ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1120; --surface:#111a2e; --text:#e2e8f0; --muted:#94a3b8; --line:#263449; --ok-soft:#14321f; --soft:#1e2a4a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; overflow-wrap:anywhere; }
+  header { padding: calc(14px + env(safe-area-inset-top)) 16px 14px; background:linear-gradient(135deg,#312e81,var(--primary)); color:#fff; }
+  header h1 { margin:0; font-size:1.1rem; }
+  header p { margin:2px 0 0; font-size:.8rem; opacity:.8; }
+  main { max-width:720px; margin:0 auto; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; }
+  .kartu { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .angka { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .angka .kartu { text-align:center; }
+  .angka b { display:block; font-size:clamp(2rem,10vw,2.8rem); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .angka span { font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .angka .on b { color:var(--ok); }
+  form { display:flex; gap:8px; }
+  input { flex:1; min-width:0; min-height:48px; padding:0 14px; font:inherit; font-size:1rem; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); color:var(--text); }
+  button { min-height:48px; padding:0 20px; border:0; border-radius:14px; background:var(--primary); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .salah { color:var(--danger); font-size:.85rem; margin:8px 0 0; }
+  h2 { margin:0 0 10px; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .baris { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:.88rem; }
+  .baris:first-of-type { border-top:0; }
+  .titik { width:10px; height:10px; border-radius:50%; background:var(--line); flex:none; }
+  .titik.on { background:var(--ok); box-shadow:0 0 0 4px var(--ok-soft); }
+  .baris .info { flex:1; min-width:0; }
+  .baris .sub { color:var(--muted); font-size:.78rem; }
+  .baris time { color:var(--muted); font-size:.75rem; white-space:nowrap; }
+  .status { font-size:.78rem; color:var(--muted); text-align:center; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor Perangkat</h1>
+  <p>SMK Negeri Bojonggambir · Ujian Online</p>
+</header>
+<main>
+  <section id="login" class="kartu">
+    <h2>Masukkan PIN</h2>
+    <form id="form">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN pengawas" required>
+      <button>Buka</button>
+    </form>
+    <p class="salah" id="salah" hidden></p>
+  </section>
+
+  <section id="isi" hidden>
+    <div class="angka">
+      <div class="kartu on"><b id="online">0</b><span>Online sekarang</span></div>
+      <div class="kartu"><b id="total">0</b><span>Total perangkat</span></div>
+    </div>
+    <div class="kartu" style="margin-top:14px">
+      <h2>Daftar perangkat</h2>
+      <div id="daftar"></div>
+    </div>
+    <p class="status" id="status" style="margin-top:14px"></p>
+  </section>
+</main>
+
+<script>
+// Tempel URL Web App yang sama dengan di index.html
+const APPS_URL = "";
+const BATAS_ONLINE_MS = 120000;
+const $ = id => document.getElementById(id);
+let pin = ""; let timer = null;
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+function lalu(ms) {
+  const d = Math.max(0, Math.floor(ms / 1000));
+  if (d < 60) return d + " dtk lalu";
+  if (d < 3600) return Math.floor(d / 60) + " mnt lalu";
+  return Math.floor(d / 3600) + " jam lalu";
+}
+
+async function muat() {
+  try {
+    const res = await fetch(APPS_URL + "?aksi=data&pin=" + encodeURIComponent(pin), { cache: "no-store" });
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.error || "Gagal memuat");
+    $("login").hidden = true; $("isi").hidden = false;
+    $("online").textContent = d.online;
+    $("total").textContent = d.total;
+    $("daftar").innerHTML = d.perangkat.length ? d.perangkat.map(x => {
+      const on = d.sekarang - x.terakhir < BATAS_ONLINE_MS;
+      const sub = [x.jenis, x.kelas && ("Kelas " + x.kelas), x.mapel].filter(Boolean).join(" · ");
+      return `<div class="baris"><span class="titik ${on ? "on" : ""}"></span>
+        <div class="info"><div>Perangkat ${esc(x.id)}</div><div class="sub">${esc(sub)}</div></div>
+        <time>${lalu(d.sekarang - x.terakhir)}</time></div>`;
+    }).join("") : '<p class="status">Belum ada perangkat.</p>';
+    $("status").textContent = "Diperbarui otomatis tiap 10 detik · " + new Date().toLocaleTimeString("id-ID");
+    return true;
+  } catch (e) {
+    if (!timer) { $("salah").textContent = e.message === "PIN salah" ? "PIN salah." : "Tidak bisa terhubung. Periksa URL Apps Script."; $("salah").hidden = false; }
+    else $("status").textContent = "Gagal memperbarui, mencoba lagi...";
+    return false;
+  }
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (!APPS_URL) { $("salah").textContent = "APPS_URL belum diisi di monitor.html."; $("salah").hidden = false; return; }
+  pin = $("pin").value;
+  $("salah").hidden = true;
+  if (await muat()) {
+    try { sessionStorage.setItem("pinMonitor", pin); } catch (x) {}
+    timer = setInterval(muat, 10000);
+  }
+};
+try {
+  const tersimpan = sessionStorage.getItem("pinMonitor");
+  if (tersimpan && APPS_URL) { pin = tersimpan; muat().then(ok => { if (ok) timer = setInterval(muat, 10000); }); }
+} catch (e) {}
+</script>
+</body>
+</html>

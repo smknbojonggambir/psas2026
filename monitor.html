@@ -25,7 +25,7 @@
       linear-gradient(180deg,var(--bg2),var(--bg));
   }
   [hidden] { display:none !important; }
-  .app { height:100%; display:flex; flex-direction:column; padding:1.1rem 1.6rem 1rem; gap:1rem; }
+  .app { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; padding:1.1rem 1.6rem 1rem; gap:1rem; }
 
   /* ===== Header ===== */
   .top { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex:none; }
@@ -143,6 +143,46 @@
   @keyframes habis { to { transform:scaleX(0); } }
   @keyframes masuk { from { transform:translate(-50%,-140%) scale(.95); opacity:0; } }
 
+  /* ===== Glassmorphism ===== */
+  .orbs { position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+  .orbs i { position:absolute; border-radius:50%; will-change:transform; }
+  .orbs i:nth-child(1) { width:42rem; height:42rem; left:-10rem; top:-12rem; opacity:.85;
+    background:radial-gradient(circle at 35% 35%, #6366f1, rgba(99,102,241,0) 68%); animation:orb1 22s ease-in-out infinite alternate; }
+  .orbs i:nth-child(2) { width:40rem; height:40rem; right:-9rem; bottom:-12rem; opacity:.7;
+    background:radial-gradient(circle at 60% 40%, #22d3ee, rgba(34,211,238,0) 68%); animation:orb2 26s ease-in-out infinite alternate; }
+  .orbs i:nth-child(3) { width:30rem; height:30rem; left:42%; top:30%; opacity:.45;
+    background:radial-gradient(circle at 50% 50%, #ec4899, rgba(236,72,153,0) 68%); animation:orb3 30s ease-in-out infinite alternate; }
+  @keyframes orb1 { to { transform:translate(14rem,9rem) scale(1.15); } }
+  @keyframes orb2 { to { transform:translate(-16rem,-8rem) scale(1.1); } }
+  @keyframes orb3 { to { transform:translate(-12rem,10rem) scale(.9); } }
+
+  .top, .kartu, .k, .login-kartu, .ikon, .live {
+    background:linear-gradient(135deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 100%);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 .6rem 2rem rgba(2,6,23,.38), inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 1.4rem rgba(255,255,255,.03);
+    backdrop-filter:blur(18px) saturate(165%);
+    -webkit-backdrop-filter:blur(18px) saturate(165%);
+  }
+  .top { padding:.75rem 1.2rem; border-radius:1.5rem; }
+  .kartu, .k, .login-kartu { border-radius:1.5rem; }
+  .live { background:linear-gradient(135deg, rgba(34,197,94,.28), rgba(34,197,94,.08)); border-color:rgba(34,197,94,.45); box-shadow:none; }
+  .live.putus { background:linear-gradient(135deg, rgba(244,63,94,.32), rgba(244,63,94,.1)); border-color:rgba(244,63,94,.5); }
+  .k::before { opacity:.9; }
+  .k.bad.aktif { background:linear-gradient(135deg, rgba(244,63,94,.34), rgba(244,63,94,.1)); border-color:rgba(244,63,94,.6); }
+  .kartu h2 em { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); }
+  .tile { background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.14); border-left:.3rem solid #64748b; box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
+  .tile.on { border-left-color:var(--ok); }
+  .tile.bad { background:linear-gradient(135deg, rgba(244,63,94,.30), rgba(244,63,94,.08)); border-color:rgba(244,63,94,.45); border-left-color:var(--danger); }
+  .bar-row .tr { background:rgba(255,255,255,.12); box-shadow:inset 0 1px 2px rgba(0,0,0,.25); }
+  input { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); }
+  .btn { box-shadow:0 .5rem 1.4rem rgba(99,102,241,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+  #banner { background:linear-gradient(135deg, rgba(159,18,57,.72), rgba(244,63,94,.5)); border:1px solid rgba(255,255,255,.32);
+    backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:0 1.6rem 4rem rgba(244,63,94,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+  .bn-pesan { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.18); border-left:.3rem solid #fff; }
+  .bn-tag { background:rgba(255,255,255,.18); }
+  @media (prefers-reduced-motion:reduce) { .orbs i { animation:none; } }
+
   /* layar kecil / HP: tumpuk & boleh scroll */
   @media (max-width:900px) {
     body { overflow:auto; height:auto; } html { font-size:15px; }
@@ -156,6 +196,7 @@
 </style>
 </head>
 <body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
   <header class="top">
     <div class="brand">

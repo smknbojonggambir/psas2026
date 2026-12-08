@@ -3,186 +3,248 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060a12">
+<meta name="theme-color" content="#050912">
 <title>Monitor Ujian · SMKN Bojonggambir</title>
 <style>
+  @property --sudut { syntax:"<angle>"; inherits:false; initial-value:0deg; }
+
   :root {
-    --bg:#05080f; --bg2:#070c16; --surface:rgba(255,255,255,.035); --surface2:rgba(255,255,255,.06);
-    --line:rgba(148,228,197,.14); --text:#eafaf3; --muted:#86a399;
+    --bg:#04070d; --bg2:#060b15;
+    --text:#ecf7f2; --muted:#8aa69b; --muted2:#5f7a70;
     --primary:#10b981; --primary2:#34d399; --cyan:#22d3ee; --orange:#fb923c;
-    --ok:#a3e635; --ok-soft:rgba(163,230,53,.14);
-    --danger:#f43f5e; --danger-soft:rgba(244,63,94,.16);
-    --warn:#facc15;
+    --ok:#a3e635; --danger:#f43f5e; --warn:#facc15;
+    --glass:linear-gradient(145deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.035) 45%, rgba(255,255,255,.02) 100%);
+    --edge:rgba(255,255,255,.11);
+    --ease:cubic-bezier(.22,.9,.3,1);
   }
   * { box-sizing:border-box; }
   html { font-size:clamp(12px, 1.02vw, 30px); }
   body {
     margin:0; height:100vh; height:100dvh; overflow:hidden; color:var(--text);
-    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap:anywhere;
+    font-family:Inter, "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-wrap:anywhere; -webkit-font-smoothing:antialiased;
     background:
-      radial-gradient(55rem 38rem at 88% -8%, rgba(16,185,129,.30), transparent 62%),
-      radial-gradient(48rem 34rem at -8% 108%, rgba(34,211,238,.22), transparent 62%),
-      radial-gradient(40rem 30rem at 50% 45%, rgba(251,146,60,.10), transparent 65%),
+      radial-gradient(60rem 40rem at 90% -10%, rgba(16,185,129,.26), transparent 62%),
+      radial-gradient(50rem 36rem at -10% 110%, rgba(34,211,238,.18), transparent 62%),
       linear-gradient(180deg,var(--bg2),var(--bg));
   }
   [hidden] { display:none !important; }
+
+  /* ===== Latar: orb + grid + noise ===== */
+  .orbs { position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+  .orbs i { position:absolute; border-radius:50%; will-change:transform; filter:blur(8px); }
+  .orbs i:nth-child(1) { width:44rem; height:44rem; left:-11rem; top:-13rem; opacity:.7;
+    background:radial-gradient(circle at 35% 35%, #10b981, rgba(16,185,129,0) 68%); animation:orb1 24s ease-in-out infinite alternate; }
+  .orbs i:nth-child(2) { width:42rem; height:42rem; right:-10rem; bottom:-13rem; opacity:.55;
+    background:radial-gradient(circle at 60% 40%, #22d3ee, rgba(34,211,238,0) 68%); animation:orb2 28s ease-in-out infinite alternate; }
+  .orbs i:nth-child(3) { width:30rem; height:30rem; left:42%; top:30%; opacity:.28;
+    background:radial-gradient(circle at 50% 50%, #fb923c, rgba(251,146,60,0) 68%); animation:orb3 32s ease-in-out infinite alternate; }
+  .orbs i:nth-child(4) { width:22rem; height:22rem; left:18%; top:55%; opacity:.22;
+    background:radial-gradient(circle at 50% 50%, #818cf8, rgba(129,140,248,0) 68%); animation:orb4 36s ease-in-out infinite alternate; }
+  @keyframes orb1 { to { transform:translate(14rem,9rem) scale(1.15); } }
+  @keyframes orb2 { to { transform:translate(-16rem,-8rem) scale(1.1); } }
+  @keyframes orb3 { to { transform:translate(-12rem,10rem) scale(.9); } }
+  @keyframes orb4 { to { transform:translate(16rem,-10rem) scale(1.2); } }
+  .grid-bg { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:3.2rem 3.2rem;
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 30%, transparent 78%); mask-image:radial-gradient(ellipse at center, #000 30%, transparent 78%); }
+
   .app { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; padding:1.1rem 1.6rem 1rem; gap:1rem; }
 
+  /* ===== Permukaan kaca (dasar) ===== */
+  .glass {
+    position:relative; overflow:hidden; isolation:isolate;
+    background:var(--glass);
+    border:1px solid var(--edge);
+    box-shadow:0 .8rem 2.4rem rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03);
+    backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%);
+    --mx:50%; --my:0%;
+  }
+  /* cahaya mengikuti kursor */
+  .glass::before {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .4s;
+    background:radial-gradient(18rem circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 65%);
+  }
+  .glass:hover::before { opacity:1; }
+  /* kilau diagonal yang lewat berkala */
+  .glass::after {
+    content:""; position:absolute; top:-50%; bottom:-50%; left:-60%; width:35%; z-index:-1; pointer-events:none;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.10), transparent);
+    transform:translateX(-100%) skewX(-18deg); animation:kilau 9s ease-in-out infinite; animation-delay:var(--tunda,0s);
+  }
+  @keyframes kilau { 0%,70% { transform:translateX(-100%) skewX(-18deg); } 100% { transform:translateX(480%) skewX(-18deg); } }
+
+  /* garis tepi berputar (aurora) */
+  .ring { position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none; z-index:2;
+    background:conic-gradient(from var(--sudut), transparent 0deg, rgba(52,211,153,.0) 40deg, rgba(52,211,153,.85) 90deg, rgba(34,211,238,.85) 130deg, transparent 180deg, transparent 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation:putar 7s linear infinite; opacity:.55; }
+  @keyframes putar { to { --sudut:360deg; } }
+
   /* ===== Header ===== */
-  .top { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex:none; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex:none; padding:.8rem 1.25rem; border-radius:1.6rem; animation:naik .7s var(--ease) both; }
   .brand { display:flex; align-items:center; gap:1rem; min-width:0; }
-  .logo { width:3.4rem; height:3.4rem; border-radius:1.1rem; flex:none; display:grid; place-items:center;
-    background:linear-gradient(135deg,var(--primary),var(--cyan)); box-shadow:0 .6rem 1.6rem rgba(16,185,129,.4); }
+  .logo { position:relative; width:3.4rem; height:3.4rem; border-radius:1.1rem; flex:none; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--primary),var(--cyan)); box-shadow:0 .6rem 1.6rem rgba(16,185,129,.4), inset 0 1px 0 rgba(255,255,255,.4); }
+  .logo::after { content:""; position:absolute; inset:-.35rem; border-radius:1.4rem; border:1px solid rgba(52,211,153,.5); animation:gelombang 2.8s ease-out infinite; }
+  @keyframes gelombang { from { transform:scale(.9); opacity:.8; } to { transform:scale(1.25); opacity:0; } }
   .logo svg { width:1.9rem; height:1.9rem; }
-  .brand h1 { margin:0; font-size:1.7rem; letter-spacing:-.01em; line-height:1.1; }
-  .brand p { margin:.2rem 0 0; color:var(--muted); font-size:.95rem; letter-spacing:.04em; }
+  .brand h1 { margin:0; font-size:1.65rem; font-weight:800; letter-spacing:-.02em; line-height:1.1;
+    background:linear-gradient(90deg,#fff,#b7f5dd 60%,#9eeaf7); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand p { margin:.25rem 0 0; color:var(--muted); font-size:.82rem; letter-spacing:.22em; font-weight:600; }
   .right { display:flex; align-items:center; gap:1.2rem; }
-  .live { display:flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:800; letter-spacing:.14em; padding:.45rem .8rem;
-    border-radius:999px; background:var(--ok-soft); color:var(--ok); border:1px solid rgba(163,230,53,.35); }
+  .live { display:flex; align-items:center; gap:.5rem; font-size:.75rem; font-weight:800; letter-spacing:.16em; padding:.45rem .85rem;
+    border-radius:999px; color:var(--ok); border:1px solid rgba(163,230,53,.38);
+    background:linear-gradient(135deg, rgba(163,230,53,.22), rgba(163,230,53,.05)); }
   .live i { width:.55rem; height:.55rem; border-radius:50%; background:var(--ok); box-shadow:0 0 .6rem rgba(163,230,53,.8); animation:denyut 1.6s infinite; }
-  .live.putus { background:var(--danger-soft); color:var(--danger); border-color:rgba(244,63,94,.35); }
-  .live.putus i { background:var(--danger); box-shadow:0 0 .6rem rgba(244,63,94,.8); }
+  .live.putus { color:var(--danger); border-color:rgba(244,63,94,.45); background:linear-gradient(135deg, rgba(244,63,94,.26), rgba(244,63,94,.06)); }
+  .live.putus i { background:var(--danger); box-shadow:0 0 .6rem rgba(244,63,94,.8); animation:none; }
   @keyframes denyut { 0%{box-shadow:0 0 0 0 rgba(163,230,53,.6)} 70%{box-shadow:0 0 0 .6rem rgba(163,230,53,0)} 100%{box-shadow:0 0 0 0 rgba(163,230,53,0)} }
-  .jam { text-align:right; line-height:1.1; }
-  .jam b { display:block; font-size:2.3rem; font-variant-numeric:tabular-nums; letter-spacing:.02em; color:var(--primary2); }
-  .jam span { color:var(--muted); font-size:.9rem; }
-  .ikon { width:2.8rem; height:2.8rem; min-height:0; padding:0; border-radius:1rem; background:var(--surface2); border:1px solid var(--line); color:var(--text); cursor:pointer; font-size:1.1rem; }
-  .ikon:hover { background:var(--surface); }
+  .jam { text-align:right; line-height:1.1; padding-left:1.2rem; border-left:1px solid rgba(255,255,255,.1); }
+  .jam b { display:block; font-size:2.2rem; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.02em; color:var(--primary2); text-shadow:0 0 1.4rem rgba(52,211,153,.45); }
+  .jam span { color:var(--muted); font-size:.85rem; }
+  .ikon { width:2.8rem; height:2.8rem; padding:0; border-radius:1rem; color:var(--text); cursor:pointer; font-size:1.1rem; display:grid; place-items:center; transition:transform .25s var(--ease), background .25s; }
+  .ikon:hover { transform:translateY(-2px) scale(1.05); }
 
   /* ===== Login ===== */
   #login { flex:1; display:grid; place-items:center; }
-  .login-kartu { width:min(30rem,92vw); padding:2.2rem; border-radius:1.8rem; background:var(--surface); border:1px solid var(--line); backdrop-filter:blur(10px); text-align:center; }
-  .login-kartu h2 { margin:0 0 .4rem; font-size:1.5rem; }
-  .login-kartu p.ket { margin:0 0 1.4rem; color:var(--muted); font-size:.95rem; }
+  .login-kartu { width:min(30rem,92vw); padding:2.4rem 2.2rem; border-radius:1.9rem; text-align:center; animation:naik .8s var(--ease) both; }
+  .login-ikon { width:4rem; height:4rem; margin:0 auto 1.1rem; border-radius:1.3rem; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--primary),var(--cyan)); box-shadow:0 .8rem 2rem rgba(16,185,129,.45); animation:melayang 4s ease-in-out infinite; }
+  .login-ikon svg { width:1.8rem; height:1.8rem; }
+  @keyframes melayang { 50% { transform:translateY(-.4rem); } }
+  .login-kartu h2 { margin:0 0 .4rem; font-size:1.5rem; letter-spacing:-.01em; }
+  .login-kartu p.ket { margin:0 0 1.5rem; color:var(--muted); font-size:.95rem; }
   form { display:flex; gap:.6rem; }
-  input { flex:1; min-width:0; height:3.4rem; padding:0 1rem; font:inherit; font-size:1.2rem; text-align:center; letter-spacing:.3em; border:1.5px solid var(--line); border-radius:1.1rem; background:rgba(0,0,0,.25); color:var(--text); }
-  input:focus { outline:none; border-color:var(--primary2); box-shadow:0 0 0 .25rem rgba(52,211,153,.22); }
-  .btn { height:3.4rem; padding:0 1.6rem; border:0; border-radius:1.1rem; background:linear-gradient(135deg,var(--primary),var(--cyan)); color:#04140f; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; }
+  input { flex:1; min-width:0; height:3.4rem; padding:0 1rem; font:inherit; font-size:1.2rem; text-align:center; letter-spacing:.3em;
+    border:1.5px solid rgba(163,230,53,.2); border-radius:1.1rem; background:rgba(255,255,255,.05); color:var(--text); transition:border-color .25s, box-shadow .25s; }
+  input:focus { outline:none; border-color:var(--primary2); box-shadow:0 0 0 .25rem rgba(52,211,153,.2), 0 0 2rem rgba(52,211,153,.2); }
+  .btn { position:relative; overflow:hidden; height:3.4rem; padding:0 1.6rem; border:0; border-radius:1.1rem;
+    background:linear-gradient(135deg,var(--primary),var(--cyan)); color:#04140f; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer;
+    box-shadow:0 .5rem 1.4rem rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.35); transition:transform .25s var(--ease), box-shadow .25s; }
+  .btn::after { content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-20deg); animation:kilauBtn 3.6s ease-in-out infinite; }
+  @keyframes kilauBtn { 0%,55% { left:-60%; } 100% { left:160%; } }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 .8rem 2rem rgba(16,185,129,.55), inset 0 1px 0 rgba(255,255,255,.35); }
   .salah { color:var(--danger); font-size:.95rem; margin:.9rem 0 0; }
 
   /* ===== Dashboard ===== */
   #isi { flex:1; min-height:0; display:flex; flex-direction:column; gap:1rem; }
   .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; flex:none; }
-  .k { position:relative; overflow:hidden; display:flex; align-items:center; gap:1rem; padding:1.1rem 1.3rem; border-radius:1.4rem; background:var(--surface); border:1px solid var(--line); }
-  .k::before { content:""; position:absolute; left:0; top:0; bottom:0; width:.3rem; background:var(--c,var(--primary)); box-shadow:0 0 .8rem var(--c,var(--primary)); }
-  .k .ic { width:3.4rem; height:3.4rem; border-radius:1.1rem; display:grid; place-items:center; font-size:1.6rem; flex:none; background:color-mix(in srgb,var(--c) 18%,transparent); }
-  .k b { display:block; font-size:3.2rem; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-  .k span { display:block; margin-top:.3rem; color:var(--muted); font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-  .k.on { --c:var(--ok); } .k.on b { color:var(--ok); }
-  .k.tot { --c:var(--primary2); } .k.tot b { color:var(--primary2); }
-  .k.exam { --c:var(--cyan); } .k.exam b { color:var(--cyan); }
-  .k.bad { --c:var(--danger); } .k.bad b { color:var(--danger); }
-  .k.bad.aktif { background:var(--danger-soft); border-color:rgba(244,63,94,.45); animation:kedip 1.6s infinite; }
-  @keyframes kedip { 50% { box-shadow:0 0 2rem rgba(244,63,94,.45); } }
+  .k { display:flex; align-items:center; gap:1rem; padding:1.1rem 1.3rem; border-radius:1.6rem; animation:naik .7s var(--ease) both; transition:transform .35s var(--ease), box-shadow .35s; }
+  .k:hover { transform:translateY(-3px); box-shadow:0 1.2rem 3rem rgba(0,0,0,.5), 0 0 2.4rem color-mix(in srgb,var(--c) 28%,transparent), inset 0 1px 0 rgba(255,255,255,.2); }
+  .k .aksen { position:absolute; left:0; top:18%; bottom:18%; width:.28rem; border-radius:0 .3rem .3rem 0; background:var(--c,var(--primary)); box-shadow:0 0 1rem var(--c,var(--primary)); }
+  .k .ic { width:3.4rem; height:3.4rem; border-radius:1.1rem; display:grid; place-items:center; flex:none; color:var(--c);
+    background:linear-gradient(135deg,color-mix(in srgb,var(--c) 28%,transparent),color-mix(in srgb,var(--c) 8%,transparent)); border:1px solid color-mix(in srgb,var(--c) 35%,transparent); }
+  .k .ic svg { width:1.7rem; height:1.7rem; }
+  .k b { display:block; font-size:3rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.03em; color:var(--c); text-shadow:0 0 1.6rem color-mix(in srgb,var(--c) 50%,transparent); }
+  .k span.lb { display:block; margin-top:.35rem; color:var(--muted); font-size:.76rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+  .k.on { --c:var(--ok); --tunda:0s; } .k.exam { --c:var(--cyan); --tunda:1.2s; animation-delay:.08s; }
+  .k.tot { --c:var(--primary2); --tunda:2.4s; animation-delay:.16s; } .k.bad { --c:var(--danger); --tunda:3.6s; animation-delay:.24s; }
+  .k.bad.aktif { background:linear-gradient(145deg, rgba(244,63,94,.32), rgba(244,63,94,.07)); border-color:rgba(244,63,94,.55); animation:naik .7s var(--ease) .24s both, kedip 1.8s ease-in-out infinite; }
+  @keyframes kedip { 50% { box-shadow:0 .8rem 2.4rem rgba(0,0,0,.42), 0 0 2.4rem rgba(244,63,94,.5), inset 0 1px 0 rgba(255,255,255,.16); } }
+  .k.bump b { animation:bump .5s var(--ease); }
+  @keyframes bump { 40% { transform:scale(1.12); } }
 
   .body { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:1rem; }
   .kolom { display:flex; flex-direction:column; gap:1rem; min-height:0; }
-  .kartu { background:var(--surface); border:1px solid var(--line); border-radius:1.4rem; padding:1.1rem 1.3rem; min-height:0; }
-  .kartu h2 { margin:0 0 .8rem; font-size:.85rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
-  .kartu h2 em { font-style:normal; letter-spacing:.02em; text-transform:none; color:var(--primary2); font-weight:700; background:var(--surface2); padding:.2rem .7rem; border-radius:999px; font-size:.8rem; }
+  .kartu { border-radius:1.6rem; padding:1.1rem 1.3rem; min-height:0; animation:naik .8s var(--ease) both; }
+  .kolom .kartu:nth-child(1) { animation-delay:.3s; } .kolom .dua { animation:naik .8s var(--ease) .4s both; }
+  .k-daftar { animation-delay:.35s; }
+  .kartu h2 { margin:0 0 .85rem; font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
+  .kartu h2::before { content:""; width:.35rem; height:1rem; border-radius:.2rem; background:linear-gradient(180deg,var(--primary2),var(--cyan)); margin-right:.1rem; box-shadow:0 0 .8rem rgba(52,211,153,.6); }
+  .kartu h2 span.jd { flex:1; }
+  .kartu h2 em { font-style:normal; letter-spacing:.02em; text-transform:none; color:var(--primary2); font-weight:700; background:rgba(255,255,255,.07); border:1px solid rgba(163,230,53,.25); padding:.2rem .75rem; border-radius:999px; font-size:.78rem; }
   .k-waktu { flex:none; }
   .k-kelas { flex:1; overflow:hidden; display:flex; flex-direction:column; }
   .k-kelas > div:last-child { overflow:hidden; }
   .dua { display:grid; grid-template-columns:1fr; gap:1rem; flex:1; min-height:0; }
 
-  .bar-row { display:flex; align-items:center; gap:.8rem; margin:.55rem 0; font-size:.95rem; }
-  .bar-row .nm { width:6.5rem; flex:none; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .bar-row .tr { flex:1; height:1rem; background:rgba(148,228,197,.1); border-radius:999px; overflow:hidden; display:flex; }
-  .bar-row .tr i { display:block; height:100%; transition:width .6s ease; }
+  .bar-row { display:flex; align-items:center; gap:.8rem; margin:.55rem 0; font-size:.92rem; }
+  .bar-row .nm { width:6.5rem; flex:none; font-weight:600; color:#d4e9e0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-row .tr { flex:1; height:.95rem; background:rgba(255,255,255,.07); box-shadow:inset 0 1px 2px rgba(0,0,0,.35); border-radius:999px; overflow:hidden; display:flex; }
+  .bar-row .tr i { display:block; height:100%; transition:width .8s var(--ease); position:relative; }
   .bar-row .n { width:4.8rem; flex:none; text-align:right; font-variant-numeric:tabular-nums; font-weight:800; }
   .bar-row .n small { color:var(--muted); font-weight:600; }
-  .seg-on { background:var(--ok); } .seg-off { background:#475569; } .seg-bad { background:var(--danger); }
-  .seg-pri { background:linear-gradient(90deg,var(--primary),var(--cyan)); }
-  .legenda { display:flex; flex-wrap:wrap; gap:1rem; font-size:.8rem; color:var(--muted); margin-top:.7rem; }
+  .seg-on { background:linear-gradient(90deg,#84cc16,var(--ok)); } .seg-off { background:#475569; } .seg-bad { background:linear-gradient(90deg,#e11d48,var(--danger)); }
+  .seg-pri { background:linear-gradient(90deg,var(--primary),var(--cyan)); box-shadow:0 0 .9rem rgba(34,211,238,.45); }
+  .seg-pri::after, .seg-on::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent); transform:translateX(-100%); animation:alir 3.2s ease-in-out infinite; }
+  @keyframes alir { 60%,100% { transform:translateX(100%); } }
+  .legenda { display:flex; flex-wrap:wrap; gap:1rem; font-size:.78rem; color:var(--muted); margin-top:.7rem; }
   .legenda i { display:inline-block; width:.7rem; height:.7rem; border-radius:.3rem; margin-right:.4rem; vertical-align:-1px; }
   .kosong-graf { color:var(--muted); text-align:center; padding:1rem 0; }
   svg.garis { width:100%; height:auto; display:block; max-height:13rem; }
   svg.garis text { font-size:11px; fill:var(--muted); font-family:inherit; }
+  svg.garis .jalur { stroke-dasharray:1400; stroke-dashoffset:1400; animation:gambar 1.8s var(--ease) forwards; }
+  svg.garis .area { opacity:0; animation:muncul 1.2s ease .5s forwards; }
+  svg.garis circle { opacity:0; animation:muncul .5s ease 1.4s forwards; }
+  @keyframes gambar { to { stroke-dashoffset:0; } }
+  @keyframes muncul { to { opacity:1; } }
 
   /* daftar */
   .k-daftar { display:flex; flex-direction:column; }
-  #daftar { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; align-content:start; scrollbar-width:none; padding:.1rem; }
+  #daftar { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; align-content:start; scrollbar-width:none; padding:.15rem; }
   #daftar::-webkit-scrollbar { display:none; }
-  .tile { padding:.8rem .95rem; border-radius:1.1rem; background:var(--surface2); border:1px solid var(--line); border-left:.3rem solid #475569; }
-  .tile.on { border-left-color:var(--ok); }
-  .tile.bad { border-left-color:var(--danger); background:var(--danger-soft); border-color:rgba(244,63,94,.4); }
+  .tile { position:relative; padding:.8rem .95rem; border-radius:1.1rem; overflow:hidden;
+    background:linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.09); border-left:.28rem solid #475569;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1); transition:transform .3s var(--ease), box-shadow .3s; }
+  .tile:hover { transform:translateY(-2px); box-shadow:0 .6rem 1.6rem rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14); }
+  .tile.baru { animation:naikKecil .6s var(--ease) both; animation-delay:calc(var(--i,0) * 35ms); }
+  .tile.on { border-left-color:var(--ok); background:linear-gradient(145deg, rgba(163,230,53,.09), rgba(255,255,255,.015)); }
+  .tile.bad { border-left-color:var(--danger); background:linear-gradient(145deg, rgba(244,63,94,.27), rgba(244,63,94,.06)); border-color:rgba(244,63,94,.4); }
+  .tile.bad::after { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; box-shadow:inset 0 0 1.4rem rgba(244,63,94,.35); animation:kedipLembut 2s ease-in-out infinite; }
+  @keyframes kedipLembut { 50% { opacity:.25; } }
   .t-top { display:flex; align-items:center; gap:.55rem; }
   .titik { width:.7rem; height:.7rem; border-radius:50%; background:#475569; flex:none; }
-  .titik.on { background:var(--ok); box-shadow:0 0 0 .22rem rgba(163,230,53,.22); }
-  .t-top b { flex:1; min-width:0; font-size:1.05rem; }
-  .t-top time { color:var(--muted); font-size:.8rem; white-space:nowrap; }
-  .t-sub { margin-top:.3rem; color:var(--muted); font-size:.85rem; }
-  .t-warn { margin-top:.35rem; color:var(--warn); font-size:.82rem; font-weight:700; }
+  .titik.on { background:var(--ok); box-shadow:0 0 0 .22rem rgba(163,230,53,.22); animation:denyut 2s infinite; }
+  .t-top b { flex:1; min-width:0; font-size:1rem; font-weight:700; }
+  .t-top time { color:var(--muted); font-size:.78rem; white-space:nowrap; }
+  .t-sub { margin-top:.3rem; color:var(--muted); font-size:.83rem; }
+  .t-warn { margin-top:.35rem; color:var(--warn); font-size:.8rem; font-weight:700; }
   .kosong-d { grid-column:1/-1; color:var(--muted); text-align:center; padding:2rem 0; }
 
-  .status { flex:none; text-align:center; color:var(--muted); font-size:.8rem; }
+  .status { flex:none; text-align:center; color:var(--muted2); font-size:.78rem; letter-spacing:.04em; margin:0; }
+
+  @keyframes naik { from { opacity:0; transform:translateY(1.2rem) scale(.985); } to { opacity:1; transform:none; } }
+  @keyframes naikKecil { from { opacity:0; transform:translateY(.6rem); } to { opacity:1; transform:none; } }
 
   /* ===== Notifikasi dengan foto Kepala Sekolah ===== */
   #banner { position:fixed; left:50%; top:1.2rem; transform:translateX(-50%); z-index:50; width:min(66rem,94vw); overflow:hidden;
-    display:flex; align-items:center; gap:1.6rem; padding:1.4rem 1.6rem 1.6rem; border-radius:1.8rem; color:#fff;
-    background:linear-gradient(135deg,#7f1230 0%,#be123c 55%,var(--danger) 100%);
-    border:1px solid rgba(255,255,255,.22); box-shadow:0 1.6rem 4rem rgba(244,63,94,.5), inset 0 1px 0 rgba(255,255,255,.2);
-    animation:masuk .4s cubic-bezier(.2,.9,.3,1.2); }
-  .bn-profil { flex:none; width:9rem; text-align:center; }
-  .bn-foto { position:relative; width:8rem; height:8rem; margin:0 auto; border-radius:50%; overflow:hidden; background:#4c0519;
-    border:.28rem solid #fff; box-shadow:0 .6rem 1.6rem rgba(0,0,0,.45); }
-  .bn-foto img { width:100%; height:100%; object-fit:cover; object-position:center top; display:block; }
+    display:flex; align-items:center; gap:1.6rem; padding:1.4rem 1.6rem 1.6rem; border-radius:1.9rem; color:#fff;
+    background:linear-gradient(135deg, rgba(159,18,57,.72), rgba(244,63,94,.46)); border:1px solid rgba(255,255,255,.3);
+    backdrop-filter:blur(28px) saturate(180%); -webkit-backdrop-filter:blur(28px) saturate(180%);
+    box-shadow:0 1.8rem 4.5rem rgba(244,63,94,.5), inset 0 1px 0 rgba(255,255,255,.32);
+    animation:masuk .5s cubic-bezier(.2,.9,.3,1.2); }
+  #banner::before { content:""; position:absolute; top:-50%; bottom:-50%; left:-30%; width:25%; pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent); transform:skewX(-18deg); animation:kilauBanner 3.5s ease-in-out infinite; }
+  @keyframes kilauBanner { 0% { left:-30%; } 60%,100% { left:130%; } }
+  .bn-profil { position:relative; flex:none; width:9rem; text-align:center; }
+  .bn-foto { position:relative; width:8rem; height:8rem; margin:0 auto; border-radius:50%; background:#4c0519; border:.28rem solid #fff; box-shadow:0 .6rem 1.6rem rgba(0,0,0,.45); }
+  .bn-foto::before { content:""; position:absolute; inset:-.9rem; border-radius:50%; border:2px solid rgba(255,255,255,.55); animation:gelombang 2s ease-out infinite; }
+  .bn-foto img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center top; display:block; }
   .bn-foto.rusak img { display:none; }
   .bn-foto.rusak::after { content:attr(data-init); position:absolute; inset:0; display:grid; place-items:center; font-size:2.4rem; font-weight:800; letter-spacing:.04em; }
   .bn-jab { margin-top:.6rem; font-size:.8rem; font-weight:700; line-height:1.25; opacity:.95; }
-  .bn-isi { flex:1; min-width:0; }
-  .bn-tag { display:inline-flex; align-items:center; gap:.45rem; font-size:.78rem; font-weight:800; letter-spacing:.16em; padding:.3rem .7rem; border-radius:999px; background:rgba(0,0,0,.28); }
+  .bn-isi { position:relative; flex:1; min-width:0; }
+  .bn-tag { display:inline-flex; align-items:center; gap:.45rem; font-size:.74rem; font-weight:800; letter-spacing:.18em; padding:.3rem .7rem; border-radius:999px; background:rgba(255,255,255,.14); }
   .bn-tag i { width:.5rem; height:.5rem; border-radius:50%; background:var(--warn); animation:kedipTitik 1s infinite; }
   @keyframes kedipTitik { 50% { opacity:.2; } }
   #bannerJudul { margin:.6rem 0 .3rem; font-size:2rem; line-height:1.1; letter-spacing:-.01em; }
-  #bannerTeks { font-size:1.3rem; font-weight:600; line-height:1.3; }
-  .bn-pesan { margin-top:.9rem; padding:.8rem 1rem; border-radius:1rem; border-left:.3rem solid var(--warn); background:rgba(0,0,0,.25); font-size:1.02rem; line-height:1.45; }
+  #bannerTeks { font-size:1.25rem; font-weight:600; line-height:1.3; }
+  .bn-pesan { margin-top:.9rem; padding:.8rem 1rem; border-radius:1rem; border:1px solid rgba(255,255,255,.14); border-left:.3rem solid var(--warn); background:rgba(255,255,255,.1); font-size:1rem; line-height:1.45; }
   .bn-pesan small { display:block; margin-bottom:.25rem; font-size:.72rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.8; }
-  #banner button { position:absolute; top:.9rem; right:.9rem; height:2.2rem; padding:0 .9rem; border:0; border-radius:.8rem; background:#fff; color:#9f1239; font:inherit; font-weight:800; font-size:.85rem; cursor:pointer; }
+  #banner button { position:absolute; top:.9rem; right:.9rem; z-index:2; height:2.2rem; padding:0 .9rem; border:0; border-radius:.8rem; background:#fff; color:#9f1239; font:inherit; font-weight:800; font-size:.85rem; cursor:pointer; }
   .bn-bar { position:absolute; left:0; bottom:0; height:.28rem; width:100%; background:var(--warn); transform-origin:left; }
   .bn-bar.jalan { animation:habis 20s linear forwards; }
   @keyframes habis { to { transform:scaleX(0); } }
   @keyframes masuk { from { transform:translate(-50%,-140%) scale(.95); opacity:0; } }
 
-  /* ===== Glassmorphism ===== */
-  .orbs { position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
-  .orbs i { position:absolute; border-radius:50%; will-change:transform; }
-  .orbs i:nth-child(1) { width:42rem; height:42rem; left:-10rem; top:-12rem; opacity:.75;
-    background:radial-gradient(circle at 35% 35%, #10b981, rgba(16,185,129,0) 68%); animation:orb1 22s ease-in-out infinite alternate; }
-  .orbs i:nth-child(2) { width:40rem; height:40rem; right:-9rem; bottom:-12rem; opacity:.65;
-    background:radial-gradient(circle at 60% 40%, #22d3ee, rgba(34,211,238,0) 68%); animation:orb2 26s ease-in-out infinite alternate; }
-  .orbs i:nth-child(3) { width:30rem; height:30rem; left:42%; top:30%; opacity:.4;
-    background:radial-gradient(circle at 50% 50%, #fb923c, rgba(251,146,60,0) 68%); animation:orb3 30s ease-in-out infinite alternate; }
-  @keyframes orb1 { to { transform:translate(14rem,9rem) scale(1.15); } }
-  @keyframes orb2 { to { transform:translate(-16rem,-8rem) scale(1.1); } }
-  @keyframes orb3 { to { transform:translate(-12rem,10rem) scale(.9); } }
-
-  .top, .kartu, .k, .login-kartu, .ikon, .live {
-    background:linear-gradient(135deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.02) 100%);
-    border:1px solid rgba(255,255,255,.1);
-    box-shadow:0 .6rem 2rem rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 1.4rem rgba(255,255,255,.02);
-    backdrop-filter:blur(20px) saturate(150%);
-    -webkit-backdrop-filter:blur(20px) saturate(150%);
+  @media (prefers-reduced-motion:reduce) {
+    .orbs i, .glass::after, .ring, .btn::after, .seg-pri::after, .seg-on::after, .logo::after { animation:none !important; }
+    .k, .kartu, .top, .login-kartu, .tile.baru { animation:none !important; }
+    svg.garis .jalur, svg.garis .area, svg.garis circle { animation:none !important; stroke-dashoffset:0; opacity:1; }
   }
-  .top { padding:.75rem 1.2rem; border-radius:1.6rem; }
-  .kartu, .k, .login-kartu { border-radius:1.6rem; }
-  .live { background:linear-gradient(135deg, rgba(163,230,53,.24), rgba(163,230,53,.06)); border-color:rgba(163,230,53,.4); box-shadow:none; }
-  .live.putus { background:linear-gradient(135deg, rgba(244,63,94,.28), rgba(244,63,94,.08)); border-color:rgba(244,63,94,.45); }
-  .k::before { opacity:.95; }
-  .k.bad.aktif { background:linear-gradient(135deg, rgba(244,63,94,.3), rgba(244,63,94,.08)); border-color:rgba(244,63,94,.55); }
-  .kartu h2 em { background:rgba(255,255,255,.08); border:1px solid rgba(163,230,53,.25); }
-  .tile { background:linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.1); border-left:.3rem solid #475569; box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
-  .tile.on { border-left-color:var(--ok); }
-  .tile.bad { background:linear-gradient(135deg, rgba(244,63,94,.26), rgba(244,63,94,.06)); border-color:rgba(244,63,94,.4); border-left-color:var(--danger); }
-  .bar-row .tr { background:rgba(255,255,255,.08); box-shadow:inset 0 1px 2px rgba(0,0,0,.3); }
-  input { background:rgba(255,255,255,.05); border-color:rgba(163,230,53,.2); }
-  .btn { box-shadow:0 .5rem 1.4rem rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.3); }
-  #banner { background:linear-gradient(135deg, rgba(159,18,57,.7), rgba(244,63,94,.48)); border:1px solid rgba(255,255,255,.3);
-    backdrop-filter:blur(26px) saturate(175%); -webkit-backdrop-filter:blur(26px) saturate(175%);
-    box-shadow:0 1.6rem 4rem rgba(244,63,94,.45), inset 0 1px 0 rgba(255,255,255,.3); }
-  .bn-pesan { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.14); border-left:.3rem solid var(--warn); }
-  .bn-tag { background:rgba(255,255,255,.14); }
-  @media (prefers-reduced-motion:reduce) { .orbs i { animation:none; } }
 
   /* layar kecil / HP: tumpuk & boleh scroll */
   @media (max-width:900px) {
@@ -190,16 +252,18 @@
     .app { height:auto; min-height:100dvh; }
     .kpi { grid-template-columns:1fr 1fr; } .k b { font-size:2.2rem; }
     .body { grid-template-columns:1fr; } #daftar { grid-template-columns:1fr; max-height:60vh; }
-    .jam b { font-size:1.4rem; } .brand h1 { font-size:1.2rem; }
+    .jam b { font-size:1.4rem; } .brand h1 { font-size:1.2rem; } .jam { padding-left:.6rem; }
     #banner { flex-direction:column; text-align:center; gap:1rem; padding-top:2.6rem; }
     .bn-pesan { text-align:left; } #bannerJudul { font-size:1.5rem; } #bannerTeks { font-size:1.05rem; }
   }
 </style>
 </head>
 <body>
-<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="grid-bg" aria-hidden="true"></div>
 <div class="app">
-  <header class="top">
+  <header class="top glass">
+    <span class="ring"></span>
     <div class="brand">
       <div class="logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="#04140f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 11l3-3 3 3 4-5"/></svg>
@@ -212,7 +276,7 @@
     <div class="right">
       <span class="live" id="live"><i></i><span id="liveTeks">LIVE</span></span>
       <div class="jam"><b id="jam">--:--:--</b><span id="tgl"></span></div>
-      <button class="ikon" id="fs" title="Layar penuh" aria-label="Layar penuh">⛶</button>
+      <button class="ikon glass" id="fs" title="Layar penuh" aria-label="Layar penuh">⛶</button>
     </div>
   </header>
 
@@ -233,7 +297,11 @@
   </div>
 
   <section id="login">
-    <div class="login-kartu">
+    <div class="login-kartu glass">
+      <span class="ring"></span>
+      <div class="login-ikon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#04140f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
       <h2>Masuk Pengawas</h2>
       <p class="ket">Masukkan PIN untuk membuka layar monitor</p>
       <form id="form">
@@ -246,32 +314,40 @@
 
   <section id="isi" hidden>
     <div class="kpi">
-      <div class="k on"><div class="ic">🟢</div><div><b id="online">0</b><span>Online</span></div></div>
-      <div class="k exam"><div class="ic">📝</div><div><b id="ujian">0</b><span>Sedang ujian</span></div></div>
-      <div class="k tot"><div class="ic">💻</div><div><b id="total">0</b><span>Total perangkat</span></div></div>
-      <div class="k bad" id="kBad"><div class="ic">⚠️</div><div><b id="langgar">0</b><span>Perlu dicek</span></div></div>
+      <div class="k on glass"><span class="aksen"></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></div>
+        <div><b id="online">0</b><span class="lb">Online</span></div></div>
+      <div class="k exam glass"><span class="aksen"></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+        <div><b id="ujian">0</b><span class="lb">Sedang ujian</span></div></div>
+      <div class="k tot glass"><span class="aksen"></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <div><b id="total">0</b><span class="lb">Total perangkat</span></div></div>
+      <div class="k bad glass" id="kBad"><span class="aksen"></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+        <div><b id="langgar">0</b><span class="lb">Perlu dicek</span></div></div>
     </div>
 
     <div class="body">
       <div class="kolom">
-        <div class="kartu k-waktu">
-          <h2>Perangkat masuk dari waktu ke waktu</h2>
+        <div class="kartu k-waktu glass" style="--tunda:1s">
+          <h2><span class="jd">Perangkat masuk dari waktu ke waktu</span></h2>
           <div id="grafWaktu"></div>
         </div>
         <div class="dua">
-          <div class="kartu k-kelas">
-            <h2>Perangkat per kelas</h2>
+          <div class="kartu k-kelas glass" style="--tunda:2.5s">
+            <h2><span class="jd">Perangkat per kelas</span></h2>
             <div id="grafKelas"></div>
           </div>
-          <div class="kartu">
-            <h2>Jenis perangkat</h2>
+          <div class="kartu glass" style="--tunda:4s">
+            <h2><span class="jd">Jenis perangkat</span></h2>
             <div id="grafJenis"></div>
           </div>
         </div>
       </div>
 
-      <div class="kartu k-daftar">
-        <h2>Daftar perangkat <em id="jmlDaftar">0</em></h2>
+      <div class="kartu k-daftar glass" style="--tunda:3s">
+        <h2><span class="jd">Daftar perangkat</span><em id="jmlDaftar">0</em></h2>
         <div id="daftar"></div>
       </div>
     </div>
@@ -303,6 +379,7 @@ let pin = ""; let timer = null;
 let langgarTerakhir = null;
 let audioCtx = null;
 let bannerTimer = null;
+let daftarSudahTampil = false;
 
 // foto Kepala Sekolah: dimuat di awal supaya langsung tampil saat notifikasi muncul
 $("bannerFoto").onerror = () => $("bannerFotoWrap").classList.add("rusak");
@@ -315,6 +392,30 @@ function lalu(ms) {
   if (d < 60) return d + " dtk lalu";
   if (d < 3600) return Math.floor(d / 60) + " mnt lalu";
   return Math.floor(d / 3600) + " jam lalu";
+}
+
+// ===== Efek cahaya mengikuti kursor pada kartu kaca =====
+document.addEventListener("pointermove", e => {
+  const el = e.target.closest && e.target.closest(".glass");
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  el.style.setProperty("--my", (e.clientY - r.top) + "px");
+});
+
+// ===== Angka berhitung halus =====
+function animAngka(el, ke) {
+  const dari = parseInt(el.textContent, 10) || 0;
+  if (dari === ke) return;
+  const kartu = el.closest(".k");
+  if (kartu) { kartu.classList.remove("bump"); void kartu.offsetWidth; kartu.classList.add("bump"); }
+  const mulai = performance.now(), dur = 700;
+  (function frame(t) {
+    const p = Math.min(1, (t - mulai) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(dari + (ke - dari) * e);
+    if (p < 1) requestAnimationFrame(frame);
+  })(mulai);
 }
 
 // ===== Jam & tanggal =====
@@ -463,24 +564,29 @@ function gambarStatistik(d) {
   const area = `${L},${B} ${garis} ${R},${B}`;
   const grid = [0, .5, 1].map(f => {
     const y = B - (B - T) * f;
-    return `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="rgba(148,228,197,.15)" stroke-width="1"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${Math.round(total * f)}</text>`;
+    return `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="rgba(148,228,197,.15)" stroke-width="1" stroke-dasharray="3 4"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${Math.round(total * f)}</text>`;
   }).join("");
   const dots = n <= 12 ? titik.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#22d3ee"><title>${p[2]} perangkat</title></circle>`).join("") : "";
+  // animasi gambar garis hanya saat pertama kali (supaya tidak berkedip tiap 10 detik)
+  const animasi = !grafSudahTampil; grafSudahTampil = true;
   $("grafWaktu").innerHTML = `
     <svg class="garis" viewBox="0 0 600 190" role="img" aria-label="Grafik jumlah perangkat yang masuk dari waktu ke waktu">
       <defs>
         <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".45"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient>
         <linearGradient id="gL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+        <filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       ${grid}
-      <polygon points="${area}" fill="url(#gA)"/>
-      <polyline points="${garis}" fill="none" stroke="url(#gL)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon class="${animasi ? "area" : ""}" points="${area}" fill="url(#gA)"/>
+      <polyline class="${animasi ? "jalur" : ""}" points="${garis}" fill="none" stroke="url(#gL)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)"/>
       ${dots}
       <text x="${L}" y="182" text-anchor="start">${jam(awal)}</text>
       <text x="${R}" y="182" text-anchor="end">${jam(akhir)}</text>
     </svg>
     <div class="legenda"><span>Total ${total} perangkat · pertama masuk pukul ${jam(awal)}</span></div>`;
+  if (!animasi) $("grafWaktu").querySelectorAll("circle").forEach(c => { c.style.animation = "none"; c.style.opacity = 1; });
 }
+let grafSudahTampil = false;
 
 function setLive(ok) {
   $("live").classList.toggle("putus", !ok);
@@ -494,29 +600,31 @@ async function muat() {
     if (!d.ok) throw new Error(d.error || "Gagal memuat");
     $("login").hidden = true; $("isi").hidden = false;
     setLive(true);
-    $("online").textContent = d.online;
-    $("total").textContent = d.total;
     d.perangkat.forEach(x => {
       const jeda = d.sekarang - x.terakhir;
       x.on = jeda < BATAS_ONLINE_MS;
       x.curiga = !!x.mapel && !x.on && jeda < 30 * 60000;
       x.bermasalah = x.pelanggaran > 0 || x.curiga;
     });
+    animAngka($("online"), d.online);
+    animAngka($("total"), d.total);
     const nBad = d.perangkat.filter(x => x.bermasalah).length;
-    $("langgar").textContent = nBad;
+    animAngka($("langgar"), nBad);
     $("kBad").classList.toggle("aktif", nBad > 0);
-    $("ujian").textContent = d.perangkat.filter(x => x.mapel && x.on).length;
+    animAngka($("ujian"), d.perangkat.filter(x => x.mapel && x.on).length);
     $("jmlDaftar").textContent = d.perangkat.length + " perangkat";
 
     const urut = [...d.perangkat].sort((a, b) => b.bermasalah - a.bermasalah || b.on - a.on || b.terakhir - a.terakhir);
     const daftarEl = $("daftar");
     const posisi = daftarEl.scrollTop;
-    daftarEl.innerHTML = urut.length ? urut.map(x => {
+    const kelasBaru = daftarSudahTampil ? "" : " baru";
+    daftarSudahTampil = true;
+    daftarEl.innerHTML = urut.length ? urut.map((x, i) => {
       const sub = [x.jenis, x.kelas && ("Kelas " + x.kelas), x.mapel].filter(Boolean).join(" · ") || "Belum mulai";
       const warn = x.pelanggaran > 0
         ? `<div class="t-warn">⚠ ${x.pelanggaran}× · ${esc(x.alasan)} (${lalu(d.sekarang - x.waktuLanggar)})</div>`
         : x.curiga ? `<div class="t-warn">⚠ Tidak aktif ${lalu(d.sekarang - x.terakhir).replace(" lalu", "")} · kemungkinan keluar halaman</div>` : "";
-      return `<div class="tile ${x.bermasalah ? "bad" : x.on ? "on" : ""}">
+      return `<div class="tile ${x.bermasalah ? "bad" : x.on ? "on" : ""}${kelasBaru}" style="--i:${Math.min(i, 20)}">
         <div class="t-top"><span class="titik ${x.on ? "on" : ""}"></span><b>Perangkat ${esc(x.id)}</b><time>${lalu(d.sekarang - x.terakhir)}</time></div>
         <div class="t-sub">${esc(sub)}</div>${warn}</div>`;
     }).join("") : '<div class="kosong-d">Belum ada perangkat.</div>';

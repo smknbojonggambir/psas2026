@@ -3,168 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05080f">
+<meta name="theme-color" content="#070d1f">
 <title>Monitor Ujian · SMKN Bojonggambir</title>
 <style>
   :root {
-    --bg:#05080f; --panel:#0a1019; --panel2:#0e1623; --line:#1a2638; --text:#e6edf7; --muted:#6f7f99;
-    --up:#00d68f; --up-soft:rgba(0,214,143,.12); --dn:#ff4d5e; --dn-soft:rgba(255,77,94,.13); --amber:#ffb020; --cyan:#38bdf8;
-    --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --bg:#060b1c; --bg2:#0b1430; --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.07);
+    --line:rgba(148,163,184,.16); --text:#f1f5f9; --muted:#8fa0bd;
+    --primary:#6366f1; --primary2:#818cf8; --cyan:#22d3ee;
+    --ok:#22c55e; --ok-soft:rgba(34,197,94,.14);
+    --danger:#f43f5e; --danger-soft:rgba(244,63,94,.16);
+    --warn:#f59e0b;
   }
   * { box-sizing:border-box; }
   html { font-size:clamp(12px, 1.02vw, 30px); }
-  body { margin:0; height:100vh; height:100dvh; overflow:hidden; background:var(--bg); color:var(--text);
-    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap:anywhere; }
+  body {
+    margin:0; height:100vh; height:100dvh; overflow:hidden; color:var(--text);
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap:anywhere;
+    background:
+      radial-gradient(60rem 40rem at 85% -10%, rgba(99,102,241,.28), transparent 60%),
+      radial-gradient(50rem 35rem at -10% 110%, rgba(34,211,238,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg));
+  }
   [hidden] { display:none !important; }
-  .app { height:100%; display:flex; flex-direction:column; }
-  .mono, .price, .tape, time, .num { font-family:var(--mono); font-variant-numeric:tabular-nums; }
-  .up { color:var(--up); } .dn { color:var(--dn); } .fl { color:var(--muted); }
-
-  /* ===== Ticker tape ===== */
-  .tape { flex:none; height:2.5rem; overflow:hidden; background:#070c14; border-bottom:1px solid var(--line); display:flex; align-items:center; }
-  .tape-in { display:flex; width:max-content; animation:geser var(--dur,60s) linear infinite; }
-  .seq { display:flex; flex:none; }
-  @keyframes geser { to { transform:translateX(-50%); } }
-  .ti { display:inline-flex; align-items:baseline; gap:.6rem; padding:0 1.6rem; border-right:1px solid var(--line); font-size:.95rem; white-space:nowrap; }
-  .ti b { color:var(--text); letter-spacing:.04em; }
-  .ti i { font-style:normal; color:var(--muted); }
-  .ti u { text-decoration:none; font-weight:700; }
-  .tape-kosong { padding:0 1.4rem; color:var(--muted); font-size:.9rem; }
+  .app { height:100%; display:flex; flex-direction:column; padding:1.1rem 1.6rem 1rem; gap:1rem; }
 
   /* ===== Header ===== */
-  .top { flex:none; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1.4rem; }
-  .brand { display:flex; align-items:center; gap:.9rem; min-width:0; }
-  .logo { width:2.8rem; height:2.8rem; border-radius:.7rem; flex:none; display:grid; place-items:center; background:linear-gradient(135deg,#00d68f,#0ea5e9); }
-  .logo svg { width:1.6rem; height:1.6rem; }
-  .brand h1 { margin:0; font-size:1.35rem; letter-spacing:.02em; line-height:1.1; }
-  .brand p { margin:.15rem 0 0; color:var(--muted); font-size:.8rem; letter-spacing:.18em; }
-  .right { display:flex; align-items:center; gap:1rem; }
-  .pill { display:flex; align-items:center; gap:.5rem; font-size:.75rem; font-weight:800; letter-spacing:.14em; padding:.4rem .75rem; border-radius:.5rem; font-family:var(--mono);
-    background:var(--up-soft); color:var(--up); border:1px solid rgba(0,214,143,.3); }
-  .pill i { width:.5rem; height:.5rem; border-radius:50%; background:currentColor; animation:denyut 1.4s infinite; }
-  .pill.tutup { background:rgba(111,127,153,.12); color:var(--muted); border-color:var(--line); }
-  .pill.tutup i { animation:none; }
-  .pill.putus { background:var(--dn-soft); color:var(--dn); border-color:rgba(255,77,94,.35); }
-  @keyframes denyut { 50% { opacity:.25; } }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex:none; }
+  .brand { display:flex; align-items:center; gap:1rem; min-width:0; }
+  .logo { width:3.4rem; height:3.4rem; border-radius:1rem; flex:none; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--primary),var(--cyan)); box-shadow:0 .6rem 1.6rem rgba(99,102,241,.45); }
+  .logo svg { width:1.9rem; height:1.9rem; }
+  .brand h1 { margin:0; font-size:1.7rem; letter-spacing:-.01em; line-height:1.1; }
+  .brand p { margin:.2rem 0 0; color:var(--muted); font-size:.95rem; letter-spacing:.04em; }
+  .right { display:flex; align-items:center; gap:1.2rem; }
+  .live { display:flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:800; letter-spacing:.14em; padding:.45rem .8rem;
+    border-radius:999px; background:var(--ok-soft); color:var(--ok); border:1px solid rgba(34,197,94,.3); }
+  .live i { width:.55rem; height:.55rem; border-radius:50%; background:var(--ok); animation:denyut 1.6s infinite; }
+  .live.putus { background:var(--danger-soft); color:var(--danger); border-color:rgba(244,63,94,.35); }
+  .live.putus i { background:var(--danger); }
+  @keyframes denyut { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 .6rem rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
   .jam { text-align:right; line-height:1.1; }
-  .jam b { display:block; font-size:1.9rem; font-family:var(--mono); letter-spacing:.03em; }
-  .jam span { color:var(--muted); font-size:.8rem; }
-  .ikon { width:2.5rem; height:2.5rem; padding:0; border-radius:.6rem; background:var(--panel2); border:1px solid var(--line); color:var(--text); cursor:pointer; font-size:1rem; }
+  .jam b { display:block; font-size:2.3rem; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+  .jam span { color:var(--muted); font-size:.9rem; }
+  .ikon { width:2.8rem; height:2.8rem; min-height:0; padding:0; border-radius:.8rem; background:var(--surface2); border:1px solid var(--line); color:var(--text); cursor:pointer; font-size:1.1rem; }
+  .ikon:hover { background:var(--surface); }
 
   /* ===== Login ===== */
   #login { flex:1; display:grid; place-items:center; }
-  .login-kartu { width:min(28rem,92vw); padding:2rem; border-radius:1rem; background:var(--panel); border:1px solid var(--line); text-align:center; }
-  .login-kartu h2 { margin:0 0 .35rem; font-size:1.4rem; }
-  .login-kartu p.ket { margin:0 0 1.3rem; color:var(--muted); font-size:.92rem; }
+  .login-kartu { width:min(30rem,92vw); padding:2.2rem; border-radius:1.6rem; background:var(--surface); border:1px solid var(--line); backdrop-filter:blur(10px); text-align:center; }
+  .login-kartu h2 { margin:0 0 .4rem; font-size:1.5rem; }
+  .login-kartu p.ket { margin:0 0 1.4rem; color:var(--muted); font-size:.95rem; }
   form { display:flex; gap:.6rem; }
-  input { flex:1; min-width:0; height:3.2rem; padding:0 1rem; font:inherit; font-family:var(--mono); font-size:1.2rem; text-align:center; letter-spacing:.3em; border:1.5px solid var(--line); border-radius:.7rem; background:#05080f; color:var(--text); }
-  input:focus { outline:none; border-color:var(--up); box-shadow:0 0 0 .2rem rgba(0,214,143,.18); }
-  .btn { height:3.2rem; padding:0 1.5rem; border:0; border-radius:.7rem; background:var(--up); color:#02170f; font:inherit; font-weight:800; font-size:1rem; cursor:pointer; }
-  .salah { color:var(--dn); font-size:.92rem; margin:.9rem 0 0; }
+  input { flex:1; min-width:0; height:3.4rem; padding:0 1rem; font:inherit; font-size:1.2rem; text-align:center; letter-spacing:.3em; border:1.5px solid var(--line); border-radius:1rem; background:rgba(0,0,0,.25); color:var(--text); }
+  input:focus { outline:none; border-color:var(--primary2); box-shadow:0 0 0 .25rem rgba(99,102,241,.25); }
+  .btn { height:3.4rem; padding:0 1.6rem; border:0; border-radius:1rem; background:linear-gradient(135deg,var(--primary),#4f46e5); color:#fff; font:inherit; font-weight:700; font-size:1.05rem; cursor:pointer; }
+  .salah { color:var(--danger); font-size:.95rem; margin:.9rem 0 0; }
 
-  /* ===== Layout utama ===== */
-  #isi { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:.8rem; padding:0 1.4rem .6rem; }
-  .main, aside { display:flex; flex-direction:column; gap:.8rem; min-height:0; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:.9rem; padding:.9rem 1.1rem; min-height:0; }
-  .panel h2 { margin:0 0 .6rem; font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; align-items:center; font-weight:700; }
-  .panel h2 em { font-style:normal; font-family:var(--mono); color:var(--text); letter-spacing:0; text-transform:none; }
+  /* ===== Dashboard ===== */
+  #isi { flex:1; min-height:0; display:flex; flex-direction:column; gap:1rem; }
+  .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; flex:none; }
+  .k { position:relative; overflow:hidden; display:flex; align-items:center; gap:1rem; padding:1.1rem 1.3rem; border-radius:1.3rem; background:var(--surface); border:1px solid var(--line); }
+  .k::before { content:""; position:absolute; left:0; top:0; bottom:0; width:.35rem; background:var(--c,var(--primary)); }
+  .k .ic { width:3.4rem; height:3.4rem; border-radius:1rem; display:grid; place-items:center; font-size:1.6rem; flex:none; background:color-mix(in srgb,var(--c) 18%,transparent); }
+  .k b { display:block; font-size:3.2rem; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .k span { display:block; margin-top:.3rem; color:var(--muted); font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  .k.on { --c:var(--ok); } .k.on b { color:var(--ok); }
+  .k.tot { --c:var(--primary2); }
+  .k.exam { --c:var(--cyan); } .k.exam b { color:var(--cyan); }
+  .k.bad { --c:var(--danger); } .k.bad b { color:var(--danger); }
+  .k.bad.aktif { background:var(--danger-soft); border-color:rgba(244,63,94,.45); animation:kedip 1.6s infinite; }
+  @keyframes kedip { 50% { box-shadow:0 0 2rem rgba(244,63,94,.45); } }
 
-  /* quote */
-  .quote { flex:none; display:flex; align-items:flex-end; gap:1.8rem; flex-wrap:wrap; }
-  .sym small { display:block; color:var(--muted); font-family:var(--mono); font-size:.8rem; letter-spacing:.14em; }
-  .sym b { font-size:1.3rem; }
-  .price { font-size:5.2rem; font-weight:700; line-height:.9; letter-spacing:-.03em; padding:0 .2rem; border-radius:.4rem; }
-  .chg { font-family:var(--mono); font-size:1.5rem; font-weight:700; padding-bottom:.25rem; }
-  .chg small { font-size:1rem; font-weight:600; opacity:.85; margin-left:.3rem; }
-  .statrow { margin-left:auto; display:flex; gap:1.4rem; }
-  .st { text-align:right; }
-  .st span { display:block; color:var(--muted); font-size:.7rem; letter-spacing:.14em; font-weight:700; }
-  .st b { display:block; font-family:var(--mono); font-size:1.6rem; margin-top:.1rem; }
-  .st.bad.aktif b { color:var(--dn); animation:kedip 1.2s infinite; }
-  @keyframes kedip { 50% { opacity:.35; } }
-  @keyframes flashU { from { background:rgba(0,214,143,.35); } to { background:transparent; } }
-  @keyframes flashD { from { background:rgba(255,77,94,.35); } to { background:transparent; } }
-  .flashU { animation:flashU .9s ease-out; } .flashD { animation:flashD .9s ease-out; }
+  .body { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:1rem; }
+  .kolom { display:flex; flex-direction:column; gap:1rem; min-height:0; }
+  .kartu { background:var(--surface); border:1px solid var(--line); border-radius:1.3rem; padding:1.1rem 1.3rem; min-height:0; }
+  .kartu h2 { margin:0 0 .8rem; font-size:.85rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
+  .kartu h2 em { font-style:normal; letter-spacing:.02em; text-transform:none; color:var(--text); font-weight:700; background:var(--surface2); padding:.2rem .7rem; border-radius:999px; font-size:.8rem; }
+  .k-waktu { flex:none; }
+  .k-kelas { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+  .k-kelas > div:last-child { overflow:hidden; }
+  .dua { display:grid; grid-template-columns:1fr; gap:1rem; flex:1; min-height:0; }
 
-  .chartbox { flex:1; min-height:0; position:relative; padding:.4rem; }
-  .chartbox canvas { display:block; position:absolute; inset:.4rem; }
-  .chip-tag { position:absolute; left:1rem; top:.7rem; font-family:var(--mono); font-size:.75rem; color:var(--muted); letter-spacing:.08em; z-index:1; }
-  .chips { flex:none; display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
-  .chips > span { color:var(--muted); font-size:.72rem; letter-spacing:.14em; font-weight:700; margin-right:.2rem; }
-  .chip { display:flex; align-items:center; gap:.5rem; padding:.35rem .75rem; border-radius:.5rem; background:var(--panel2); border:1px solid var(--line); font-size:.88rem; }
-  .chip b { font-family:var(--mono); color:var(--cyan); }
+  .bar-row { display:flex; align-items:center; gap:.8rem; margin:.55rem 0; font-size:.95rem; }
+  .bar-row .nm { width:6.5rem; flex:none; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-row .tr { flex:1; height:1rem; background:rgba(148,163,184,.14); border-radius:999px; overflow:hidden; display:flex; }
+  .bar-row .tr i { display:block; height:100%; transition:width .6s ease; }
+  .bar-row .n { width:4.8rem; flex:none; text-align:right; font-variant-numeric:tabular-nums; font-weight:800; }
+  .bar-row .n small { color:var(--muted); font-weight:600; }
+  .seg-on { background:var(--ok); } .seg-off { background:#64748b; } .seg-bad { background:var(--danger); }
+  .seg-pri { background:linear-gradient(90deg,var(--primary),var(--cyan)); }
+  .legenda { display:flex; flex-wrap:wrap; gap:1rem; font-size:.8rem; color:var(--muted); margin-top:.7rem; }
+  .legenda i { display:inline-block; width:.7rem; height:.7rem; border-radius:.2rem; margin-right:.4rem; vertical-align:-1px; }
+  .kosong-graf { color:var(--muted); text-align:center; padding:1rem 0; }
+  svg.garis { width:100%; height:auto; display:block; max-height:13rem; }
+  svg.garis text { font-size:11px; fill:var(--muted); font-family:inherit; }
 
-  /* watchlist */
-  .watch { flex:1.25; display:flex; flex-direction:column; }
-  .wh, .wr { display:grid; grid-template-columns:minmax(0,1.5fr) 4.2rem 4.8rem 3.4rem 3.6rem; align-items:center; gap:.5rem; }
-  .wh { padding:0 .2rem .4rem; color:var(--muted); font-size:.68rem; letter-spacing:.12em; font-weight:700; border-bottom:1px solid var(--line); }
-  .wh span:nth-child(n+3), .wr > :nth-child(n+3) { text-align:right; }
-  #watch { flex:1; min-height:0; overflow-y:auto; scrollbar-width:none; }
-  #watch::-webkit-scrollbar { display:none; }
-  .wr { padding:.5rem .2rem; border-bottom:1px solid rgba(26,38,56,.7); font-size:.95rem; }
-  .wr .nm { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .wr .nm s { text-decoration:none; color:var(--dn); font-family:var(--mono); font-size:.75rem; margin-left:.4rem; }
-  .wr .bd { font-family:var(--mono); font-weight:700; font-size:.82rem; padding:.2rem .35rem; border-radius:.35rem; text-align:center; }
-  .bd.up { background:var(--up-soft); } .bd.dn { background:var(--dn-soft); } .bd.fl { background:rgba(111,127,153,.12); }
-  .wr svg { width:100%; height:1.3rem; display:block; }
+  /* daftar */
+  .k-daftar { display:flex; flex-direction:column; }
+  #daftar { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; align-content:start; scrollbar-width:none; padding:.1rem; }
+  #daftar::-webkit-scrollbar { display:none; }
+  .tile { padding:.8rem .95rem; border-radius:1rem; background:var(--surface2); border:1px solid var(--line); border-left:.3rem solid #475569; }
+  .tile.on { border-left-color:var(--ok); }
+  .tile.bad { border-left-color:var(--danger); background:var(--danger-soft); border-color:rgba(244,63,94,.4); }
+  .t-top { display:flex; align-items:center; gap:.55rem; }
+  .titik { width:.7rem; height:.7rem; border-radius:50%; background:#475569; flex:none; }
+  .titik.on { background:var(--ok); box-shadow:0 0 0 .22rem rgba(34,197,94,.22); }
+  .t-top b { flex:1; min-width:0; font-size:1.05rem; }
+  .t-top time { color:var(--muted); font-size:.8rem; white-space:nowrap; }
+  .t-sub { margin-top:.3rem; color:var(--muted); font-size:.85rem; }
+  .t-warn { margin-top:.35rem; color:#fda4af; font-size:.82rem; font-weight:700; }
+  .kosong-d { grid-column:1/-1; color:var(--muted); text-align:center; padding:2rem 0; }
 
-  /* alert + feed */
-  .alerts { flex:none; max-height:30%; overflow:hidden; border-color:rgba(255,77,94,.45); background:linear-gradient(180deg,var(--dn-soft),var(--panel)); }
-  .alerts h2 { color:var(--dn); }
-  .ar { display:flex; gap:.6rem; align-items:baseline; padding:.3rem 0; font-size:.88rem; border-top:1px solid rgba(255,77,94,.18); }
-  .ar:first-of-type { border-top:0; }
-  .ar b { font-family:var(--mono); white-space:nowrap; }
-  .ar span { color:#ffb3bb; flex:1; min-width:0; }
-  .feed { flex:1; display:flex; flex-direction:column; overflow:hidden; }
-  #feed { flex:1; min-height:0; overflow:hidden; }
-  .ev { display:grid; grid-template-columns:4.6rem 4.6rem minmax(0,1fr); gap:.5rem; align-items:baseline; padding:.28rem 0; font-size:.85rem; border-bottom:1px solid rgba(26,38,56,.6); }
-  .ev time { color:var(--muted); font-size:.78rem; }
-  .ev b { font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; }
-  .ev span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .kosong-d { color:var(--muted); text-align:center; padding:1.2rem 0; font-size:.9rem; }
+  .status { flex:none; text-align:center; color:var(--muted); font-size:.8rem; }
 
-  .status { flex:none; text-align:center; color:var(--muted); font-family:var(--mono); font-size:.72rem; padding:.2rem 0 .6rem; }
+  /* ===== Notifikasi dengan foto Kepala Sekolah ===== */
+  #banner { position:fixed; left:50%; top:1.2rem; transform:translateX(-50%); z-index:50; width:min(66rem,94vw); overflow:hidden;
+    display:flex; align-items:center; gap:1.6rem; padding:1.4rem 1.6rem 1.6rem; border-radius:1.6rem; color:#fff;
+    background:linear-gradient(135deg,#7f1230 0%,#be123c 55%,var(--danger) 100%);
+    border:1px solid rgba(255,255,255,.22); box-shadow:0 1.6rem 4rem rgba(244,63,94,.55), inset 0 1px 0 rgba(255,255,255,.2);
+    animation:masuk .4s cubic-bezier(.2,.9,.3,1.2); }
+  .bn-profil { flex:none; width:9rem; text-align:center; }
+  .bn-foto { position:relative; width:8rem; height:8rem; margin:0 auto; border-radius:50%; overflow:hidden; background:#4c0519;
+    border:.28rem solid #fff; box-shadow:0 .6rem 1.6rem rgba(0,0,0,.45); }
+  .bn-foto img { width:100%; height:100%; object-fit:cover; object-position:center top; display:block; }
+  .bn-foto.rusak img { display:none; }
+  .bn-foto.rusak::after { content:attr(data-init); position:absolute; inset:0; display:grid; place-items:center; font-size:2.4rem; font-weight:800; letter-spacing:.04em; }
+  .bn-jab { margin-top:.6rem; font-size:.8rem; font-weight:700; line-height:1.25; opacity:.95; }
+  .bn-isi { flex:1; min-width:0; }
+  .bn-tag { display:inline-flex; align-items:center; gap:.45rem; font-size:.78rem; font-weight:800; letter-spacing:.16em; padding:.3rem .7rem; border-radius:999px; background:rgba(0,0,0,.28); }
+  .bn-tag i { width:.5rem; height:.5rem; border-radius:50%; background:#fff; animation:kedipTitik 1s infinite; }
+  @keyframes kedipTitik { 50% { opacity:.2; } }
+  #bannerJudul { margin:.6rem 0 .3rem; font-size:2rem; line-height:1.1; letter-spacing:-.01em; }
+  #bannerTeks { font-size:1.3rem; font-weight:600; line-height:1.3; }
+  .bn-pesan { margin-top:.9rem; padding:.8rem 1rem; border-radius:.9rem; border-left:.3rem solid #fff; background:rgba(0,0,0,.25); font-size:1.02rem; line-height:1.45; }
+  .bn-pesan small { display:block; margin-bottom:.25rem; font-size:.72rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.8; }
+  #banner button { position:absolute; top:.9rem; right:.9rem; height:2.2rem; padding:0 .9rem; border:0; border-radius:.6rem; background:#fff; color:#9f1239; font:inherit; font-weight:800; font-size:.85rem; cursor:pointer; }
+  .bn-bar { position:absolute; left:0; bottom:0; height:.28rem; width:100%; background:rgba(255,255,255,.85); transform-origin:left; }
+  .bn-bar.jalan { animation:habis 20s linear forwards; }
+  @keyframes habis { to { transform:scaleX(0); } }
+  @keyframes masuk { from { transform:translate(-50%,-140%) scale(.95); opacity:0; } }
 
-  /* banner */
-  #banner { position:fixed; left:50%; top:3.4rem; transform:translateX(-50%); z-index:50; width:min(60rem,94vw); display:flex; align-items:center; gap:1rem; padding:1rem 1.3rem; border-radius:.9rem; color:#fff; font-size:1.25rem; font-weight:700;
-    background:linear-gradient(135deg,#9f1239,var(--dn)); box-shadow:0 1.2rem 3rem rgba(255,77,94,.5); animation:masuk .35s ease; }
-  #banner .ic { font-size:1.9rem; }
-  #banner button { margin-left:auto; height:2.3rem; padding:0 1rem; border:0; border-radius:.6rem; background:#fff; color:#9f1239; font:inherit; font-weight:800; font-size:.9rem; cursor:pointer; }
-  @keyframes masuk { from { transform:translate(-50%,-160%); opacity:0; } }
-
+  /* layar kecil / HP: tumpuk & boleh scroll */
   @media (max-width:900px) {
-    html { font-size:15px; } body { overflow:auto; height:auto; }
+    body { overflow:auto; height:auto; } html { font-size:15px; }
     .app { height:auto; min-height:100dvh; }
-    #isi { grid-template-columns:1fr; } .chartbox { height:55vh; flex:none; }
-    .price { font-size:3.6rem; } .statrow { margin-left:0; width:100%; justify-content:space-between; }
-    .watch { height:50vh; flex:none; } .feed { height:40vh; flex:none; }
-    .jam b { font-size:1.2rem; } .jam span { display:none; } .brand h1 { font-size:1.05rem; }
+    .kpi { grid-template-columns:1fr 1fr; } .k b { font-size:2.2rem; }
+    .body { grid-template-columns:1fr; } #daftar { grid-template-columns:1fr; max-height:60vh; }
+    .jam b { font-size:1.4rem; } .brand h1 { font-size:1.2rem; }
+    #banner { flex-direction:column; text-align:center; gap:1rem; padding-top:2.6rem; }
+    .bn-pesan { text-align:left; } #bannerJudul { font-size:1.5rem; } #bannerTeks { font-size:1.05rem; }
   }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="tape"><div class="tape-in" id="tape"><span class="tape-kosong">Menunggu data…</span></div></div>
-
   <header class="top">
     <div class="brand">
       <div class="logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#04140d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 11l3-3 3 3 4-5"/></svg>
       </div>
       <div>
-        <h1>Bursa Ujian Online</h1>
+        <h1>Monitor Ujian Online</h1>
         <p>SMK NEGERI BOJONGGAMBIR</p>
       </div>
     </div>
     <div class="right">
-      <span class="pill tutup" id="sesi"><i></i><span id="sesiTeks">SESI TUTUP</span></span>
-      <span class="pill" id="live"><i></i><span id="liveTeks">LIVE</span></span>
+      <span class="live" id="live"><i></i><span id="liveTeks">LIVE</span></span>
       <div class="jam"><b id="jam">--:--:--</b><span id="tgl"></span></div>
       <button class="ikon" id="fs" title="Layar penuh" aria-label="Layar penuh">⛶</button>
     </div>
   </header>
 
-  <div id="banner" hidden><span class="ic">⚠</span><span id="bannerTeks"></span><button id="bannerTutup">Tutup</button></div>
+  <!-- Notifikasi: foto Kepala Sekolah + pesan -->
+  <div id="banner" hidden role="alert">
+    <div class="bn-profil">
+      <div class="bn-foto" id="bannerFotoWrap" data-init="KS"><img id="bannerFoto" alt="Kepala SMK Negeri Bojonggambir" referrerpolicy="no-referrer"></div>
+      <div class="bn-jab" id="bannerJab"></div>
+    </div>
+    <div class="bn-isi">
+      <span class="bn-tag"><i></i>NOTIFIKASI PENGAWASAN</span>
+      <h2 id="bannerJudul"></h2>
+      <div id="bannerTeks"></div>
+      <div class="bn-pesan"><small>Pesan</small><span id="bannerPesan"></span></div>
+    </div>
+    <button id="bannerTutup">Tutup</button>
+    <div class="bn-bar" id="bannerBar"></div>
+  </div>
 
   <section id="login">
     <div class="login-kartu">
@@ -179,58 +203,69 @@
   </section>
 
   <section id="isi" hidden>
-    <div class="main">
-      <div class="panel quote">
-        <div class="sym"><small>SMKN · ONLINE</small><b>Perangkat Online</b></div>
-        <div class="price up" id="harga">0</div>
-        <div class="chg fl" id="chg">■ 0 <small>(0.00%)</small></div>
-        <div class="statrow">
-          <div class="st"><span>TINGGI</span><b class="up" id="sHigh">0</b></div>
-          <div class="st"><span>RENDAH</span><b class="dn" id="sLow">0</b></div>
-          <div class="st"><span>TOTAL</span><b id="sTotal">0</b></div>
-          <div class="st"><span>UJIAN</span><b style="color:var(--cyan)" id="sUjian">0</b></div>
-          <div class="st bad" id="stBad"><span>CEK</span><b id="sBad">0</b></div>
+    <div class="kpi">
+      <div class="k on"><div class="ic">🟢</div><div><b id="online">0</b><span>Online</span></div></div>
+      <div class="k exam"><div class="ic">📝</div><div><b id="ujian">0</b><span>Sedang ujian</span></div></div>
+      <div class="k tot"><div class="ic">💻</div><div><b id="total">0</b><span>Total perangkat</span></div></div>
+      <div class="k bad" id="kBad"><div class="ic">⚠️</div><div><b id="langgar">0</b><span>Perlu dicek</span></div></div>
+    </div>
+
+    <div class="body">
+      <div class="kolom">
+        <div class="kartu k-waktu">
+          <h2>Perangkat masuk dari waktu ke waktu</h2>
+          <div id="grafWaktu"></div>
+        </div>
+        <div class="dua">
+          <div class="kartu k-kelas">
+            <h2>Perangkat per kelas</h2>
+            <div id="grafKelas"></div>
+          </div>
+          <div class="kartu">
+            <h2>Jenis perangkat</h2>
+            <div id="grafJenis"></div>
+          </div>
         </div>
       </div>
 
-      <div class="panel chartbox">
-        <div class="chip-tag">PERANGKAT ONLINE · CANDLE 30 DTK · VOLUME = SEDANG UJIAN</div>
-        <canvas id="cv"></canvas>
+      <div class="kartu k-daftar">
+        <h2>Daftar perangkat <em id="jmlDaftar">0</em></h2>
+        <div id="daftar"></div>
       </div>
-
-      <div class="chips" id="chips"></div>
     </div>
-
-    <aside>
-      <div class="panel watch">
-        <h2>Watchlist kelas <em id="jmlKelas">0</em></h2>
-        <div class="wh"><span>KELAS</span><span>TREN</span><span>ON/TOTAL</span><span>%</span><span>CHG</span></div>
-        <div id="watch"></div>
-      </div>
-      <div class="panel alerts" id="alertPanel" hidden>
-        <h2>⚠ Perlu dicek <em id="jmlAlert"></em></h2>
-        <div id="alerts"></div>
-      </div>
-      <div class="panel feed">
-        <h2>Time &amp; Sales <em>aktivitas terbaru</em></h2>
-        <div id="feed"></div>
-      </div>
-    </aside>
+    <p class="status" id="status"></p>
   </section>
-  <p class="status" id="status"></p>
 </div>
 
 <script>
 // Tempel URL Web App yang sama dengan di index.html
 const APPS_URL = "https://script.google.com/macros/s/AKfycbxqm3tai0tsz0PUICNPheA2UKZQXzyQSQVbyhdlcR0Ut8oBRhF6bOizkfmPp8gw-FVV/exec";
 const BATAS_ONLINE_MS = 120000;
-const BUCKET = 30000, MAXC = 60;
+
+// ===== Pengaturan notifikasi (silakan ubah teksnya sesuai kebutuhan) =====
+const FOTO_KEPSEK = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKNGHFirdS2hyphenhyphen1_gDmVWFBnUytKZtnNQIli7SxObKmbkHZFi3Cz8oTOHzMPbvj6FvbRx0pvPore3vIkjSNiteoWoG1J_ogYeQU9sdIfMW-kTxYKL163g1n49NsoiQc5zITxhJnzyTKHEaXecFl8CFCPaHCGYhlwxMLXxtj9fkNi1CkuKOw6EBNu9a5hE0/s320/ABDUSSOMAD.jpeg";
+const JABATAN = "Kepala SMK Negeri Bojonggambir";
+const NOTIF = {
+  langgar: {
+    judul: "Pelanggaran Terdeteksi",
+    pesan: "Ujian adalah wujud kejujuran dan tanggung jawab kita bersama. Mohon pengawas segera menghampiri peserta di perangkat tersebut, mengingatkan dengan baik, dan memastikan ujian tetap berjalan tertib."
+  },
+  keluar: {
+    judul: "Perangkat Tidak Terlihat",
+    pesan: "Mohon pengawas memeriksa perangkat tersebut dan membantu peserta kembali ke halaman ujian. Pastikan tidak ada kendala teknis maupun kecurangan selama ujian berlangsung."
+  }
+};
+
 const $ = id => document.getElementById(id);
 let pin = ""; let timer = null;
-let langgarTerakhir = null, audioCtx = null, bannerTimer = null;
-let hist = [];
-try { hist = JSON.parse(localStorage.getItem("histMonitor") || "[]").filter(s => s && s.t > Date.now() - 2 * 3600e3); } catch (e) {}
-let prevDev = null, events = [], tapeKey = "";
+let langgarTerakhir = null;
+let audioCtx = null;
+let bannerTimer = null;
+
+// foto Kepala Sekolah: dimuat di awal supaya langsung tampil saat notifikasi muncul
+$("bannerFoto").onerror = () => $("bannerFotoWrap").classList.add("rusak");
+$("bannerFoto").src = FOTO_KEPSEK;
+$("bannerJab").textContent = JABATAN;
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
 function lalu(ms) {
@@ -239,22 +274,24 @@ function lalu(ms) {
   if (d < 3600) return Math.floor(d / 60) + " mnt lalu";
   return Math.floor(d / 3600) + " jam lalu";
 }
-const kls = x => x.kelas || "Belum mulai";
-const hms = t => new Date(t).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false, timeZone:"Asia/Jakarta" }).replace(/\./g, ":");
-const hm = t => new Date(t).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", hour12:false, timeZone:"Asia/Jakarta" }).replace(/\./g, ":");
-const arah = d => d > 0 ? "up" : d < 0 ? "dn" : "fl";
-const tanda = d => d > 0 ? "▲ +" + d : d < 0 ? "▼ " + d : "■ 0";
 
-// ===== Jam =====
+// ===== Jam & tanggal =====
 function tickJam() {
   const n = new Date();
-  $("jam").textContent = hms(n);
+  $("jam").textContent = n.toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false, timeZone:"Asia/Jakarta" }).replace(/\./g, ":");
   $("tgl").textContent = n.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"Asia/Jakarta" });
 }
 tickJam(); setInterval(tickJam, 1000);
-$("fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
 
-// ===== Bunyi + banner =====
+// ===== Layar penuh =====
+$("fs").onclick = () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } catch (e) {}
+};
+
+// ===== Bunyi + getar =====
 function bunyi() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -271,13 +308,17 @@ function bunyi() {
   } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
-function tampilBanner(teks, judul) {
+function tampilBanner(tipe, teks, judulDok) {
+  const n = NOTIF[tipe];
+  $("bannerJudul").textContent = n.judul;
   $("bannerTeks").textContent = teks;
+  $("bannerPesan").textContent = n.pesan;
   $("banner").hidden = false;
+  const bar = $("bannerBar"); bar.classList.remove("jalan"); void bar.offsetWidth; bar.classList.add("jalan");
   bunyi();
-  document.title = judul;
+  document.title = judulDok;
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(tutupBanner, 20000);
+  bannerTimer = setTimeout(tutupBanner, 20000);   // otomatis hilang (TV tanpa mouse)
 }
 function tutupBanner() { $("banner").hidden = true; document.title = "Monitor Ujian · SMKN Bojonggambir"; }
 $("bannerTutup").onclick = tutupBanner;
@@ -288,7 +329,7 @@ function cekPelanggaranBaru(daftar) {
   if (langgarTerakhir === null || maks > langgarTerakhir) langgarTerakhir = maks;
   if (!baru.length) return;
   const x = baru.sort((a, b) => b.waktuLanggar - a.waktuLanggar)[0];
-  tampilBanner(`Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel || "-"}): ${x.alasan}`, "⚠ Pelanggaran! · Monitor");
+  tampilBanner("langgar", `Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel || "-"}): ${x.alasan}`, "⚠ Pelanggaran! · Monitor");
 }
 const onlineSebelum = {};
 function cekKeluar(daftar) {
@@ -296,131 +337,109 @@ function cekKeluar(daftar) {
   daftar.forEach(x => { onlineSebelum[x.id] = x.on; });
   if (!keluar.length) return;
   const x = keluar[0];
-  tampilBanner(`Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel}) tidak terlihat lagi, kemungkinan keluar halaman` + (keluar.length > 1 ? ` (+${keluar.length - 1} lainnya)` : ""), "⚠ Perangkat hilang! · Monitor");
+  tampilBanner("keluar", `Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel}) tidak terlihat lagi, kemungkinan keluar halaman` + (keluar.length > 1 ? ` (+${keluar.length - 1} lainnya)` : ""), "⚠ Perangkat hilang! · Monitor");
 }
 
-// ===== Auto-scroll watchlist =====
-(function () {
-  const el = $("watch"); let a = 1, jeda = 120;
-  (function langkah() {
-    if (!$("isi").hidden && el.scrollHeight > el.clientHeight + 2) {
+// ===== Auto-scroll daftar (untuk TV tanpa mouse) =====
+(function autoScroll() {
+  const el = $("daftar");
+  let arah = 1, jeda = 120;
+  function langkah() {
+    if (el && !$("isi").hidden && el.scrollHeight > el.clientHeight + 2) {
       if (jeda > 0) jeda--;
       else {
-        el.scrollTop += a * 0.6;
+        el.scrollTop += arah * 0.6;
         const max = el.scrollHeight - el.clientHeight;
-        if (a > 0 && el.scrollTop >= max - 1) { a = -1; jeda = 150; }
-        else if (a < 0 && el.scrollTop <= 0) { a = 1; jeda = 150; }
+        if (arah > 0 && el.scrollTop >= max - 1) { arah = -1; jeda = 150; }
+        else if (arah < 0 && el.scrollTop <= 0) { arah = 1; jeda = 150; }
       }
     }
     requestAnimationFrame(langkah);
-  })();
+  }
+  requestAnimationFrame(langkah);
 })();
 
-// ===== Candlestick =====
-function candles() {
-  const m = new Map();
-  hist.forEach(s => {
-    const b = Math.floor(s.t / BUCKET); let c = m.get(b);
-    if (!c) m.set(b, { t: b * BUCKET, o: s.on, h: s.on, l: s.on, c: s.on, v: s.ex });
-    else { c.h = Math.max(c.h, s.on); c.l = Math.min(c.l, s.on); c.c = s.on; c.v = s.ex; }
+// ===== Statistik grafik =====
+function gambarStatistik(d) {
+  const P = d.perangkat;
+  const kosong = '<div class="kosong-graf">Belum ada data.</div>';
+  const jam = t => new Date(t).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
+
+  // per kelas
+  const kelas = {};
+  P.forEach(x => {
+    const k = x.kelas || "Belum mulai";
+    const s = kelas[k] || (kelas[k] = { on:0, off:0, bad:0, tot:0 });
+    s.tot++;
+    if (x.bermasalah) s.bad++; else if (x.on) s.on++; else s.off++;
   });
-  const cs = [...m.values()].slice(-MAXC);
-  for (let i = 1; i < cs.length; i++) { cs[i].o = cs[i - 1].c; cs[i].h = Math.max(cs[i].h, cs[i].o); cs[i].l = Math.min(cs[i].l, cs[i].o); }
-  return cs;
-}
-function gambarChart() {
-  const cv = $("cv"); if (!cv || $("isi").hidden) return;
-  const box = cv.parentElement, W = box.clientWidth - 12, H = box.clientHeight - 12;
-  if (W < 50 || H < 50) return;
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
-  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const UP = "#00d68f", DN = "#ff4d5e", GRID = "rgba(148,163,184,.10)", TXT = "#6f7f99";
-  const fs = Math.max(10, Math.round(W / 62));
-  g.font = `${fs}px ui-monospace, Menlo, Consolas, monospace`;
-  const cs = candles();
-  if (!cs.length) { g.fillStyle = TXT; g.textAlign = "center"; g.fillText("Menunggu data…", W / 2, H / 2); return; }
-  const L = 6, Rr = Math.round(fs * 4.6), T = fs * 2, Bm = Math.round(fs * 1.8);
-  const pw = W - L - Rr, ph = H - T - Bm, volH = ph * .17, priceH = ph - volH - 8;
-  let lo = Math.min(...cs.map(c => c.l)), hi = Math.max(...cs.map(c => c.h));
-  const pad = Math.max(2, Math.ceil((hi - lo) * .2)); lo = Math.max(0, lo - pad); hi += pad;
-  const rng = hi - lo, y = v => T + priceH * (1 - (v - lo) / rng);
-  g.textAlign = "left"; g.textBaseline = "middle";
-  for (let i = 0; i <= 4; i++) {
-    const v = lo + rng * i / 4, yy = y(v);
-    g.strokeStyle = GRID; g.lineWidth = 1; g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke();
-    g.fillStyle = TXT; g.fillText(Math.round(v), L + pw + 8, yy);
+  const semua = Object.keys(kelas).sort((a, b) => kelas[b].tot - kelas[a].tot || a.localeCompare(b));
+  const namaKelas = semua.slice(0, 7);
+  const sisa = semua.length - namaKelas.length;
+  const maks = Math.max(1, ...namaKelas.map(k => kelas[k].tot));
+  const lebar = n => (n / maks * 100).toFixed(1) + "%";
+  $("grafKelas").innerHTML = namaKelas.length
+    ? namaKelas.map(k => {
+        const s = kelas[k];
+        return `<div class="bar-row"><span class="nm" title="${esc(k)}">${esc(k)}</span>
+          <span class="tr"><i class="seg-bad" style="width:${lebar(s.bad)}"></i><i class="seg-on" style="width:${lebar(s.on)}"></i><i class="seg-off" style="width:${lebar(s.off)}"></i></span>
+          <span class="n">${s.tot}</span></div>`;
+      }).join("") +
+      `<div class="legenda"><span><i class="seg-on"></i>Online</span><span><i class="seg-off"></i>Tidak aktif</span><span><i class="seg-bad"></i>Perlu dicek</span>${sisa > 0 ? `<span>+${sisa} kelas lainnya</span>` : ""}</div>`
+    : kosong;
+
+  // jenis perangkat
+  const jenis = {};
+  P.forEach(x => { const j = x.jenis || "Lainnya"; jenis[j] = (jenis[j] || 0) + 1; });
+  const namaJenis = Object.keys(jenis).sort((a, b) => jenis[b] - jenis[a]).slice(0, 6);
+  $("grafJenis").innerHTML = namaJenis.length
+    ? namaJenis.map(j => {
+        const persen = Math.round(jenis[j] / P.length * 100);
+        return `<div class="bar-row"><span class="nm" title="${esc(j)}">${esc(j)}</span>
+          <span class="tr"><i class="seg-pri" style="width:${persen}%"></i></span>
+          <span class="n">${jenis[j]} <small>${persen}%</small></span></div>`;
+      }).join("")
+    : kosong;
+
+  // masuk per waktu (kumulatif)
+  const waktu = P.map(x => x.pertama).filter(t => t > 0).sort((a, b) => a - b);
+  if (!waktu.length) { $("grafWaktu").innerHTML = kosong; return; }
+  const awal = waktu[0], akhir = Math.max(d.sekarang, waktu[waktu.length - 1]);
+  const span = akhir - awal, MNT = 60000;
+  let step = (span <= 180 * MNT ? 5 : span <= 720 * MNT ? 15 : 60) * MNT;
+  while (span / step > 60) step *= 2;
+  const n = Math.max(1, Math.ceil(span / step));
+  const total = waktu.length;
+  const L = 36, R = 590, T = 12, B = 160;
+  const titik = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i === n ? akhir : awal + i * step;
+    const cnt = waktu.filter(w => w <= t).length;
+    titik.push([L + (R - L) * i / n, B - (B - T) * cnt / total, cnt]);
   }
-  const slot = pw / MAXC, bw = Math.max(2, slot * .62), vmax = Math.max(1, ...cs.map(c => c.v));
-  cs.forEach((c, i) => {
-    const x = L + slot * (i + .5), col = c.c >= c.o ? UP : DN;
-    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(1, bw * .14);
-    g.beginPath(); g.moveTo(x, y(c.h)); g.lineTo(x, y(c.l)); g.stroke();
-    const y1 = y(Math.max(c.o, c.c)), y2 = y(Math.min(c.o, c.c));
-    g.fillRect(x - bw / 2, y1, bw, Math.max(2, y2 - y1));
-    g.globalAlpha = .35;
-    const vh = volH * c.v / vmax; g.fillRect(x - bw / 2, T + ph - vh, bw, vh);
-    g.globalAlpha = 1;
-  });
-  g.textAlign = "center"; g.fillStyle = TXT; g.textBaseline = "alphabetic";
-  cs.forEach((c, i) => { if (i % 10 === 0) g.fillText(hm(c.t), L + slot * (i + .5), H - 4); });
-  const lc = cs[cs.length - 1], yy = y(lc.c), col = lc.c >= lc.o ? UP : DN;
-  g.setLineDash([4, 4]); g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(L + slot * (cs.length - .5), yy); g.lineTo(L + pw, yy); g.stroke(); g.setLineDash([]);
-  g.fillStyle = col; g.fillRect(L + pw + 3, yy - fs * .85, Rr - 6, fs * 1.7);
-  g.fillStyle = "#04120c"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `bold ${fs}px ui-monospace, Menlo, Consolas, monospace`;
-  g.fillText(lc.c, L + pw + 3 + (Rr - 6) / 2, yy + 1);
-}
-window.addEventListener("resize", gambarChart);
-
-// ===== Sparkline =====
-function spark(vals) {
-  if (vals.length < 2) vals = [vals[0] || 0, vals[0] || 0];
-  const mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
-  const pts = vals.map((v, i) => (i / (vals.length - 1) * 60).toFixed(1) + "," + (18 - (v - mn) / r * 16).toFixed(1)).join(" ");
-  const c = vals[vals.length - 1] >= vals[0] ? "#00d68f" : "#ff4d5e";
-  return `<svg viewBox="0 0 60 20" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  const garis = titik.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const area = `${L},${B} ${garis} ${R},${B}`;
+  const grid = [0, .5, 1].map(f => {
+    const y = B - (B - T) * f;
+    return `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="rgba(148,163,184,.18)" stroke-width="1"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${Math.round(total * f)}</text>`;
+  }).join("");
+  const dots = n <= 12 ? titik.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#22d3ee"><title>${p[2]} perangkat</title></circle>`).join("") : "";
+  $("grafWaktu").innerHTML = `
+    <svg class="garis" viewBox="0 0 600 190" role="img" aria-label="Grafik jumlah perangkat yang masuk dari waktu ke waktu">
+      <defs>
+        <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".5"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+      </defs>
+      ${grid}
+      <polygon points="${area}" fill="url(#gA)"/>
+      <polyline points="${garis}" fill="none" stroke="url(#gL)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      <text x="${L}" y="182" text-anchor="start">${jam(awal)}</text>
+      <text x="${R}" y="182" text-anchor="end">${jam(akhir)}</text>
+    </svg>
+    <div class="legenda"><span>Total ${total} perangkat · pertama masuk pukul ${jam(awal)}</span></div>`;
 }
 
-// ===== Ticker =====
-function tapeInner(it) {
-  const c = it.inv ? arah(-it.d) : arah(it.d);
-  return `<b>${esc(it.n)}</b><i>${esc(it.v)}</i><u class="${c}">${tanda(it.d)}</u>`;
-}
-function gambarTape(items) {
-  const key = items.map(i => i.n).join("|"), el = $("tape");
-  if (key !== tapeKey) {
-    tapeKey = key;
-    const h = items.map(i => `<span class="ti">${tapeInner(i)}</span>`).join("");
-    el.innerHTML = `<div class="seq">${h}</div><div class="seq">${h}</div>`;
-    el.style.setProperty("--dur", Math.max(40, items.length * 5) + "s");
-  } else {
-    const nodes = el.querySelectorAll(".ti");
-    nodes.forEach((n, i) => { n.innerHTML = tapeInner(items[i % items.length]); });
-  }
-}
-
-// ===== Event feed =====
-const EV = { masuk:["MASUK","up"], online:["ONLINE","up"], offline:["OFFLINE","dn"], keluar:["KELUAR","dn"], alert:["ALERT","dn"] };
-function catatEvent(tipe, teks, t) { events.unshift({ tipe, teks, t }); if (events.length > 60) events.pop(); }
-function deteksiEvent(P, now) {
-  if (prevDev) {
-    P.forEach(x => {
-      const p = prevDev[x.id], lbl = `Perangkat ${x.id} · ${kls(x)}${x.mapel ? " · " + x.mapel : ""}`;
-      if (!p) catatEvent("masuk", lbl, now);
-      else {
-        if (!p.on && x.on) catatEvent("online", lbl, now);
-        if (p.on && !x.on) catatEvent(x.mapel ? "keluar" : "offline", lbl + (x.mapel ? " · keluar halaman?" : ""), now);
-        if (x.pelanggaran > p.pel) catatEvent("alert", `${lbl} · ${x.alasan}`, now);
-      }
-    });
-  }
-  prevDev = {}; P.forEach(x => { prevDev[x.id] = { on: x.on, pel: x.pelanggaran || 0 }; });
-}
-
-function flash(el, d) {
-  if (!d) return;
-  el.classList.remove("flashU", "flashD"); void el.offsetWidth; el.classList.add(d > 0 ? "flashU" : "flashD");
-}
 function setLive(ok) {
   $("live").classList.toggle("putus", !ok);
   $("liveTeks").textContent = ok ? "LIVE" : "TERPUTUS";
@@ -433,91 +452,42 @@ async function muat() {
     if (!d.ok) throw new Error(d.error || "Gagal memuat");
     $("login").hidden = true; $("isi").hidden = false;
     setLive(true);
-    const P = d.perangkat;
-    P.forEach(x => {
+    $("online").textContent = d.online;
+    $("total").textContent = d.total;
+    d.perangkat.forEach(x => {
       const jeda = d.sekarang - x.terakhir;
       x.on = jeda < BATAS_ONLINE_MS;
       x.curiga = !!x.mapel && !x.on && jeda < 30 * 60000;
       x.bermasalah = x.pelanggaran > 0 || x.curiga;
     });
+    const nBad = d.perangkat.filter(x => x.bermasalah).length;
+    $("langgar").textContent = nBad;
+    $("kBad").classList.toggle("aktif", nBad > 0);
+    $("ujian").textContent = d.perangkat.filter(x => x.mapel && x.on).length;
+    $("jmlDaftar").textContent = d.perangkat.length + " perangkat";
 
-    // sampel riwayat
-    const prev = hist[hist.length - 1];
-    const ex = P.filter(x => x.mapel && x.on).length, bad = P.filter(x => x.bermasalah).length;
-    const k = {}; P.forEach(x => { if (x.on) { const n = kls(x); k[n] = (k[n] || 0) + 1; } });
-    const s = { t: d.sekarang, on: d.online, ex, tot: d.total, bad, k };
-    hist.push(s); if (hist.length > 720) hist.shift();
-    try { localStorage.setItem("histMonitor", JSON.stringify(hist)); } catch (e) {}
+    const urut = [...d.perangkat].sort((a, b) => b.bermasalah - a.bermasalah || b.on - a.on || b.terakhir - a.terakhir);
+    const daftarEl = $("daftar");
+    const posisi = daftarEl.scrollTop;
+    daftarEl.innerHTML = urut.length ? urut.map(x => {
+      const sub = [x.jenis, x.kelas && ("Kelas " + x.kelas), x.mapel].filter(Boolean).join(" · ") || "Belum mulai";
+      const warn = x.pelanggaran > 0
+        ? `<div class="t-warn">⚠ ${x.pelanggaran}× · ${esc(x.alasan)} (${lalu(d.sekarang - x.waktuLanggar)})</div>`
+        : x.curiga ? `<div class="t-warn">⚠ Tidak aktif ${lalu(d.sekarang - x.terakhir).replace(" lalu", "")} · kemungkinan keluar halaman</div>` : "";
+      return `<div class="tile ${x.bermasalah ? "bad" : x.on ? "on" : ""}">
+        <div class="t-top"><span class="titik ${x.on ? "on" : ""}"></span><b>Perangkat ${esc(x.id)}</b><time>${lalu(d.sekarang - x.terakhir)}</time></div>
+        <div class="t-sub">${esc(sub)}</div>${warn}</div>`;
+    }).join("") : '<div class="kosong-d">Belum ada perangkat.</div>';
+    daftarEl.scrollTop = posisi;
 
-    // harga (online)
-    const dOn = prev ? s.on - prev.on : 0;
-    const pct = prev && prev.on > 0 ? dOn / prev.on * 100 : 0;
-    const c = arah(dOn);
-    const hargaEl = $("harga");
-    hargaEl.textContent = s.on;
-    hargaEl.className = "price " + (dOn < 0 ? "dn" : "up");
-    flash(hargaEl, dOn);
-    $("chg").className = "chg " + c;
-    $("chg").innerHTML = `${tanda(dOn)} <small>(${(pct >= 0 ? "+" : "") + pct.toFixed(2)}%)</small>`;
-    $("sHigh").textContent = Math.max(...hist.map(h => h.on));
-    $("sLow").textContent = Math.min(...hist.map(h => h.on));
-    $("sTotal").textContent = s.tot;
-    $("sUjian").textContent = ex;
-    $("sBad").textContent = bad;
-    $("stBad").classList.toggle("aktif", bad > 0);
-    $("sesi").className = "pill" + (ex > 0 ? "" : " tutup");
-    $("sesiTeks").textContent = ex > 0 ? "SESI BUKA" : "SESI TUTUP";
-
-    // jenis perangkat
-    const jenis = {}; P.forEach(x => { const j = x.jenis || "Lainnya"; jenis[j] = (jenis[j] || 0) + 1; });
-    const nj = Object.keys(jenis).sort((a, b) => jenis[b] - jenis[a]).slice(0, 5);
-    $("chips").innerHTML = nj.length ? "<span>JENIS</span>" + nj.map(j => `<div class="chip">${esc(j)} <b>${jenis[j]}</b> <span class="fl mono">${Math.round(jenis[j] / P.length * 100)}%</span></div>`).join("") : "";
-
-    // kelas
-    const kelas = {};
-    P.forEach(x => { const n = kls(x), q = kelas[n] || (kelas[n] = { on: 0, tot: 0, bad: 0 }); q.tot++; if (x.on) q.on++; if (x.bermasalah) q.bad++; });
-    const nama = Object.keys(kelas).sort((a, b) => kelas[b].tot - kelas[a].tot || a.localeCompare(b));
-    $("jmlKelas").textContent = nama.length + " kelas";
-    const seri = hist.slice(-30);
-    $("watch").innerHTML = nama.map(n => {
-      const q = kelas[n], dk = prev ? q.on - (prev.k[n] || 0) : 0, p = q.tot ? Math.round(q.on / q.tot * 100) : 0;
-      return `<div class="wr"><span class="nm">${esc(n)}${q.bad ? `<s>⚠${q.bad}</s>` : ""}</span>
-        ${spark(seri.map(h => h.k[n] || 0))}
-        <span class="num ${arah(dk)}" style="font-weight:700">${q.on}/${q.tot}</span>
-        <span class="num fl">${p}%</span><span class="bd ${arah(dk)}">${dk > 0 ? "+" + dk : dk}</span></div>`;
-    }).join("") || '<div class="kosong-d">Belum ada perangkat.</div>';
-
-    // ticker
-    const items = [
-      { n: "ONLINE", v: s.on + "/" + s.tot, d: dOn },
-      { n: "SEDANG UJIAN", v: String(ex), d: prev ? ex - prev.ex : 0 },
-      { n: "PERLU DICEK", v: String(bad), d: prev ? bad - prev.bad : 0, inv: true }
-    ];
-    nama.forEach(n => { const q = kelas[n]; items.push({ n: n.toUpperCase().replace(/\s+/g, "-"), v: q.on + "/" + q.tot, d: prev ? q.on - (prev.k[n] || 0) : 0 }); });
-    gambarTape(items);
-
-    // alert
-    const masalah = P.filter(x => x.bermasalah).sort((a, b) => (b.waktuLanggar || b.terakhir) - (a.waktuLanggar || a.terakhir));
-    $("alertPanel").hidden = !masalah.length;
-    $("jmlAlert").textContent = masalah.length + " perangkat";
-    $("alerts").innerHTML = masalah.slice(0, 6).map(x => {
-      const why = x.pelanggaran > 0 ? `${x.pelanggaran}× ${esc(x.alasan)} (${lalu(d.sekarang - x.waktuLanggar)})` : `tidak aktif ${lalu(d.sekarang - x.terakhir).replace(" lalu", "")}, kemungkinan keluar halaman`;
-      return `<div class="ar"><b>#${esc(x.id)} ${esc(kls(x))}</b><span>${why}</span></div>`;
-    }).join("") + (masalah.length > 6 ? `<div class="ar"><span>+${masalah.length - 6} perangkat lainnya</span></div>` : "");
-
-    // feed
-    deteksiEvent(P, d.sekarang);
-    $("feed").innerHTML = events.length ? events.map(e => `<div class="ev"><time>${hms(e.t)}</time><b class="${EV[e.tipe][1]}">${EV[e.tipe][0]}</b><span>${esc(e.teks)}</span></div>`).join("")
-      : '<div class="kosong-d">Menunggu aktivitas perangkat…</div>';
-
-    cekPelanggaranBaru(P);
-    cekKeluar(P);
-    gambarChart();
-    $("status").textContent = "UPDATE OTOMATIS 10 DTK · TERAKHIR " + hms(Date.now());
+    cekPelanggaranBaru(d.perangkat);
+    cekKeluar(d.perangkat);
+    gambarStatistik(d);
+    $("status").textContent = "Diperbarui otomatis tiap 10 detik · terakhir " + new Date().toLocaleTimeString("id-ID", { timeZone:"Asia/Jakarta" });
     return true;
   } catch (e) {
     if (!timer) { $("salah").textContent = e.message === "PIN salah" ? "PIN salah." : "Tidak bisa terhubung. Periksa URL Apps Script."; $("salah").hidden = false; }
-    else { setLive(false); $("status").textContent = "GAGAL MEMPERBARUI · MENCOBA LAGI…"; }
+    else { setLive(false); $("status").textContent = "Gagal memperbarui, mencoba lagi..."; }
     return false;
   }
 }

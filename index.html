@@ -322,6 +322,17 @@
   }
   .nama-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
   .nama-box.salah input { border-color: var(--danger); }
+  .nama-home { text-align: left; }
+  .nama-home label { justify-content: flex-start; }
+  .nama-home input {
+    width: 100%; min-height: 52px; padding: 12px 14px; font: inherit; font-size: 1rem; font-weight: 700;
+    color: var(--text); background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-md);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .nama-home input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
+  .nama-home.salah input { border-color: var(--danger); }
+  .nama-home.salah .nama-hint { color: var(--danger); font-weight: 700; }
+  .nama-hint { margin-top: 8px; font-size: .8rem; color: var(--muted); }
   .nama-err { font-size: .82rem; font-weight: 600; color: var(--danger); }
 
   .nasihat {
@@ -1240,6 +1251,11 @@ function tampilPilihKelas(kelasDipilih = "") {
         Jangan tergesa-gesa dalam mengerjakan soal. Hasil ujian hari ini adalah masa depan Anda di kemudian hari.
       </div>
     </div>
+    <div class="pilih-box nama-home fade">
+      <label for="namaHome">${ikon(IK.pensil)}Nama lengkap peserta</label>
+      <input id="namaHome" type="text" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="Ketik nama lengkap Anda" value="${esc($("namaSiswa").value)}">
+      <div class="nama-hint" id="namaHint">Wajib diisi. Nama ini dipantau pengawas selama ujian.</div>
+    </div>
     <div class="pilih-box fade">
       <label for="pilihKelas">${ikon(IK.topi)}Pilih kelas Anda</label>
       <div class="select-wrap">
@@ -1251,6 +1267,12 @@ function tampilPilihKelas(kelasDipilih = "") {
     </div>
     <div id="listMapel"></div>`;
 
+  $("namaHome").addEventListener("input", e => {
+    $("namaSiswa").value = e.target.value;
+    $("namaHome").closest(".pilih-box").classList.remove("salah");
+    $("namaBox").classList.remove("salah"); $("namaErr").hidden = true;
+  });
+  $("namaHome").addEventListener("change", simpanDanLaporNama);
   $("pilihKelas").onchange = e => {
     const k = e.target.value;
     // replaceState tidak memicu hashchange, jadi halaman tidak dirender ulang
@@ -1593,6 +1615,13 @@ function simpanNama() {
 $("namaSiswa").addEventListener("input", () => {
   $("namaBox").classList.remove("salah"); $("namaErr").hidden = true;
 });
+
+function simpanDanLaporNama() {
+  if (!namaPeserta()) return;
+  simpanNama();
+  lapor();   // monitor langsung tahu pemilik perangkat
+}
+$("namaSiswa").addEventListener("change", simpanDanLaporNama);
 
 function lapor() {
   if (!APPS_URL) return;

@@ -505,7 +505,7 @@ function cekPelanggaranBaru(daftar) {
   if (langgarTerakhir === null || maks > langgarTerakhir) langgarTerakhir = maks;
   if (!baru.length) return;
   const x = baru.sort((a, b) => b.waktuLanggar - a.waktuLanggar)[0];
-  tampilBanner("langgar", `Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel || "-"}): ${x.alasan}`, "⚠ Pelanggaran! · Monitor");
+  tampilBanner("langgar", `${x.nama || "Perangkat " + x.id} (${x.kelas || "-"} · ${x.mapel || "-"}): ${x.alasan}`, "⚠ Pelanggaran! · Monitor");
 }
 const onlineSebelum = {};
 function cekKeluar(daftar) {
@@ -513,7 +513,7 @@ function cekKeluar(daftar) {
   daftar.forEach(x => { onlineSebelum[x.id] = x.on; });
   if (!keluar.length) return;
   const x = keluar[0];
-  tampilBanner("keluar", `Perangkat ${x.id} (${x.kelas || "-"} · ${x.mapel}) tidak terlihat lagi, kemungkinan keluar halaman` + (keluar.length > 1 ? ` (+${keluar.length - 1} lainnya)` : ""), "⚠ Perangkat hilang! · Monitor");
+  tampilBanner("keluar", `${x.nama || "Perangkat " + x.id} (${x.kelas || "-"} · ${x.mapel}) tidak terlihat lagi, kemungkinan keluar halaman` + (keluar.length > 1 ? ` (+${keluar.length - 1} lainnya)` : ""), "⚠ Perangkat hilang! · Monitor");
 }
 
 // ===== Auto-scroll daftar (untuk TV tanpa mouse) =====
@@ -653,12 +653,12 @@ async function muat() {
     const kelasBaru = daftarSudahTampil ? "" : " baru";
     daftarSudahTampil = true;
     daftarEl.innerHTML = urut.length ? urut.map((x, i) => {
-      const sub = [x.jenis, x.kelas && ("Kelas " + x.kelas), x.mapel].filter(Boolean).join(" · ") || "Belum mulai";
+      const sub = [x.nama && ("Perangkat " + x.id), x.jenis, x.kelas && ("Kelas " + x.kelas), x.mapel].filter(Boolean).join(" · ") || "Belum mulai";
       const warn = x.pelanggaran > 0
         ? `<div class="t-warn">⚠ ${x.pelanggaran}× · ${esc(x.alasan)} (${lalu(d.sekarang - x.waktuLanggar)})</div>`
         : x.curiga ? `<div class="t-warn">⚠ Tidak aktif ${lalu(d.sekarang - x.terakhir).replace(" lalu", "")} · kemungkinan keluar halaman</div>` : "";
       return `<div class="tile ${x.bermasalah ? "bad" : x.on ? "on" : ""}${kelasBaru}" style="--i:${Math.min(i, 20)}">
-        <div class="t-top"><span class="titik ${x.on ? "on" : ""}"></span><b>Perangkat ${esc(x.id)}</b><time>${lalu(d.sekarang - x.terakhir)}</time></div>
+        <div class="t-top"><span class="titik ${x.on ? "on" : ""}"></span><b>${x.nama ? esc(x.nama) : "Perangkat " + esc(x.id)}</b><time>${lalu(d.sekarang - x.terakhir)}</time></div>
         <div class="t-sub">${esc(sub)}</div>${warn}</div>`;
     }).join("") : '<div class="kosong-d">Belum ada perangkat.</div>';
     daftarEl.scrollTop = posisi;

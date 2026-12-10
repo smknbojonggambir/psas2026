@@ -179,9 +179,11 @@
   .k-waktu { flex:none; }
   .k-kelas { flex:1; overflow:hidden; display:flex; flex-direction:column; }
   .k-kelas > div:last-child { overflow:hidden; }
-  .dua { display:grid; grid-template-columns:1fr; gap:1rem; flex:1; min-height:0; }
+  .dua { display:grid; grid-template-columns:1fr; grid-template-rows:minmax(0,1.15fr) minmax(0,1fr); gap:1rem; flex:1; min-height:0; }
+  .dua .kartu { padding:.9rem 1.2rem; overflow:hidden; display:flex; flex-direction:column; }
+  .dua .kartu > div:last-child { min-height:0; overflow:hidden; }
 
-  .bar-row { display:flex; align-items:center; gap:.8rem; margin:.55rem 0; font-size:.92rem; }
+  .bar-row { display:flex; align-items:center; gap:.8rem; margin:.32rem 0; font-size:.9rem; }
   .bar-row .nm { width:6.5rem; flex:none; font-weight:600; color:#d4e9e0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .bar-row .tr { flex:1; height:.95rem; background:rgba(255,255,255,.07); box-shadow:inset 0 1px 2px rgba(0,0,0,.35); border-radius:999px; overflow:hidden; display:flex; }
   .bar-row .tr i { display:block; height:100%; transition:width .8s var(--ease); position:relative; }
@@ -191,10 +193,10 @@
   .seg-pri { background:linear-gradient(90deg,var(--primary),var(--cyan)); box-shadow:0 0 .9rem rgba(34,211,238,.45); }
   .seg-pri::after, .seg-on::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent); transform:translateX(-100%); animation:alir 3.2s ease-in-out infinite; }
   @keyframes alir { 60%,100% { transform:translateX(100%); } }
-  .legenda { display:flex; flex-wrap:wrap; gap:1rem; font-size:.78rem; color:var(--muted); margin-top:.7rem; }
+  .legenda { display:flex; flex-wrap:wrap; gap:.4rem 1rem; font-size:.78rem; color:var(--muted); margin-top:.55rem; }
   .legenda i { display:inline-block; width:.7rem; height:.7rem; border-radius:.3rem; margin-right:.4rem; vertical-align:-1px; }
   .kosong-graf { color:var(--muted); text-align:center; padding:1rem 0; }
-  svg.garis { width:100%; height:auto; display:block; max-height:13rem; }
+  svg.garis { width:100%; height:auto; display:block; max-height:min(10rem,17vh); }
   svg.garis text { font-size:11px; fill:var(--muted); font-family:inherit; }
   svg.garis .jalur { stroke-dasharray:1400; stroke-dashoffset:1400; animation:gambar 1.8s var(--ease) forwards; }
   svg.garis .area { opacity:0; animation:muncul 1.2s ease .5s forwards; }
@@ -204,9 +206,9 @@
 
   /* daftar */
   .k-daftar { display:flex; flex-direction:column; }
-  #daftar { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; align-content:start; scrollbar-width:none; padding:.15rem; }
+  #daftar { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(17rem,1fr)); grid-auto-rows:max-content; gap:.7rem; align-content:start; scrollbar-width:none; padding:.15rem; }
   #daftar::-webkit-scrollbar { display:none; }
-  .tile { position:relative; padding:.8rem .95rem; border-radius:1.1rem; overflow:hidden;
+  .tile { position:relative; min-width:0; padding:.7rem .9rem; border-radius:1.1rem; overflow:hidden;
     background:linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.09); border-left:.28rem solid #475569;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.1); transition:transform .3s var(--ease), box-shadow .3s; }
   .tile:hover { transform:translateY(-2px); box-shadow:0 .6rem 1.6rem rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14); }
@@ -218,9 +220,9 @@
   .t-top { display:flex; align-items:center; gap:.55rem; }
   .titik { width:.7rem; height:.7rem; border-radius:50%; background:#475569; flex:none; }
   .titik.on { background:var(--ok); box-shadow:0 0 0 .22rem rgba(163,230,53,.22); animation:denyut 2s infinite; }
-  .t-top b { flex:1; min-width:0; font-size:1rem; font-weight:700; }
+  .t-top b { flex:1; min-width:0; font-size:1rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .t-top time { color:var(--muted); font-size:.78rem; white-space:nowrap; }
-  .t-sub { margin-top:.3rem; color:var(--muted); font-size:.83rem; }
+  .t-sub { margin-top:.25rem; color:var(--muted); font-size:.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .t-warn { margin-top:.35rem; color:var(--warn); font-size:.8rem; font-weight:700; }
   .kosong-d { grid-column:1/-1; color:var(--muted); text-align:center; padding:2rem 0; }
 
@@ -275,6 +277,35 @@
     .jam b { font-size:1.4rem; } .brand h1 { font-size:1.2rem; } .jam { padding-left:.6rem; }
     #banner { flex-direction:column; text-align:center; gap:1rem; padding-top:2.6rem; }
     .bn-pesan { text-align:left; } #bannerJudul { font-size:1.5rem; } #bannerTeks { font-size:1.05rem; }
+  }
+  @media (max-width:900px) {
+    .dua { flex:none; grid-template-rows:auto; }
+    .dua .kartu { overflow:visible; }
+    .dua .kartu > div:last-child { overflow:visible; }
+  }
+
+  /* HP: header & kartu angka tidak boleh pecah per huruf */
+  @media (max-width:600px) {
+    html { font-size:14px; }
+    .app { padding:.7rem .7rem 1rem; gap:.7rem; }
+    .top { flex-wrap:wrap; padding:.75rem .9rem; gap:.6rem; border-radius:1.3rem; }
+    .brand { flex:1 1 100%; gap:.75rem; }
+    .brand h1 { font-size:1.25rem; }
+    .brand p { font-size:.68rem; letter-spacing:.12em; }
+    .logo { width:3rem; height:3rem; }
+    .right { flex:1 1 100%; justify-content:space-between; gap:.6rem; }
+    .jam { flex:1; border-left:0; padding-left:0; text-align:left; }
+    .jam b { font-size:1.5rem; } .jam span { font-size:.75rem; }
+    .live { padding:.35rem .65rem; font-size:.68rem; white-space:nowrap; }
+    .ikon { width:2.4rem; height:2.4rem; flex:none; }
+    .kpi { gap:.6rem; }
+    .k { padding:.8rem .75rem; gap:.6rem; border-radius:1.2rem; }
+    .k .ic { width:2.5rem; height:2.5rem; border-radius:.9rem; flex:none; } .k .ic svg { width:1.3rem; height:1.3rem; }
+    .k b { font-size:1.9rem; } .k span.lb { font-size:.62rem; letter-spacing:.05em; overflow-wrap:normal; }
+    .kartu { padding:.9rem 1rem; border-radius:1.3rem; }
+    .bar-row .nm { width:5rem; } .bar-row .n { width:4rem; }
+    .tile { padding:.65rem .8rem; }
+    #daftar { max-height:70vh; }
   }
 </style>
 </head>
@@ -535,8 +566,28 @@ function cekKeluar(daftar) {
   requestAnimationFrame(langkah);
 })();
 
+// ===== Pas-tinggi: kurangi baris dari bawah bila kartu tidak muat (tanpa terpotong) =====
+function pasTinggi(el, kata) {
+  if (!el) return;
+  const baris = [...el.querySelectorAll(".bar-row")];
+  let sembunyi = 0, catatan = null;
+  const muat = () => el.scrollHeight <= el.clientHeight + 1;
+  while (!muat() && baris.length - sembunyi > 1) {
+    baris[baris.length - 1 - sembunyi].remove(); sembunyi++;
+    if (!catatan) {
+      let lg = el.querySelector(".legenda");
+      if (!lg) { lg = document.createElement("div"); lg.className = "legenda"; el.appendChild(lg); }
+      catatan = document.createElement("span"); lg.appendChild(catatan);
+    }
+    catatan.textContent = `+${sembunyi} ${kata} lainnya`;
+  }
+}
+function pasTinggiSemua() { pasTinggi($("grafKelas"), "kelas"); pasTinggi($("grafJenis"), "jenis"); }
+window.addEventListener("resize", () => { clearTimeout(pasTinggiSemua.t); pasTinggiSemua.t = setTimeout(pasTinggiSemua, 150); });
+
 // ===== Statistik grafik =====
 function gambarStatistik(d) {
+  requestAnimationFrame(pasTinggiSemua);
   const P = d.perangkat;
   const kosong = '<div class="kosong-graf">Belum ada data.</div>';
   const jam = t => new Date(t).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
@@ -567,13 +618,16 @@ function gambarStatistik(d) {
   // jenis perangkat
   const jenis = {};
   P.forEach(x => { const j = x.jenis || "Lainnya"; jenis[j] = (jenis[j] || 0) + 1; });
-  const namaJenis = Object.keys(jenis).sort((a, b) => jenis[b] - jenis[a]).slice(0, 6);
-  $("grafJenis").innerHTML = namaJenis.length
-    ? namaJenis.map(j => {
-        const persen = Math.round(jenis[j] / P.length * 100);
+  const urutJenis = Object.keys(jenis).sort((a, b) => jenis[b] - jenis[a]);
+  const jenisTampil = urutJenis.slice(0, 4).map(j => [j, jenis[j]]);
+  const sisaJenis = urutJenis.slice(4).reduce((n, j) => n + jenis[j], 0);
+  if (sisaJenis) jenisTampil.push(["Lainnya", sisaJenis]);
+  $("grafJenis").innerHTML = jenisTampil.length
+    ? jenisTampil.map(([j, jml]) => {
+        const persen = Math.round(jml / P.length * 100);
         return `<div class="bar-row"><span class="nm" title="${esc(j)}">${esc(j)}</span>
           <span class="tr"><i class="seg-pri" style="width:${persen}%"></i></span>
-          <span class="n">${jenis[j]} <small>${persen}%</small></span></div>`;
+          <span class="n">${jml} <small>${persen}%</small></span></div>`;
       }).join("")
     : kosong;
 
